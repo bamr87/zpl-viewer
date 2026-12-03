@@ -31,7 +31,7 @@ interface Manifest {
 }
 
 function manifest(): Manifest {
-  const extension = vscode.extensions.getExtension('zpl-viewer.zpl-viewer');
+  const extension = vscode.extensions.getExtension('bash-365.label-studio');
   expect(extension, 'extension not found').to.not.equal(undefined);
   return extension!.packageJSON as Manifest;
 }
@@ -46,7 +46,7 @@ describe('integration: UI surfaces', () => {
   before(async () => {
     // These assertions are about what activation registers, so they must not
     // depend on another suite having opened a label first.
-    const extension = vscode.extensions.getExtension('zpl-viewer.zpl-viewer');
+    const extension = vscode.extensions.getExtension('bash-365.label-studio');
     if (extension && !extension.isActive) {
       await extension.activate();
     }
@@ -251,7 +251,7 @@ describe('integration: commands act on the target they are given', () => {
     // This is what makes the sidebar useful: clicking a label in the Labels
     // view has to act on *that* label even though the editor is showing
     // something else entirely.
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zpl-viewer-ui-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'label-studio-ui-'));
     const activePath = path.join(dir, 'active.zpl');
     const targetPath = path.join(dir, 'target.zpl');
     fs.writeFileSync(activePath, '^XA^CF0,40^FO20,20^FDACTIVE EDITOR^FS^XZ\n');
@@ -274,7 +274,7 @@ describe('integration: commands act on the target they are given', () => {
   });
 
   it('falls back to the active editor when handed no target', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zpl-viewer-ui-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'label-studio-ui-'));
     const activePath = path.join(dir, 'only.zpl');
     fs.writeFileSync(activePath, '^XA^CF0,40^FO20,20^FDFALLBACK^FS^XZ\n');
     const document = await vscode.workspace.openTextDocument(vscode.Uri.file(activePath));
@@ -292,7 +292,7 @@ describe('integration: commands act on the target they are given', () => {
     // `labelStudio.deploy` is reachable from both the Printers view (which
     // names a printer) and a label. A printer node must not be mistaken for a
     // label to deploy.
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zpl-viewer-ui-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'label-studio-ui-'));
     const labelPath = path.join(dir, 'deploy-me.zpl');
     fs.writeFileSync(labelPath, '^XA^FO20,20^FDDEPLOY^FS^XZ\n');
     const document = await vscode.workspace.openTextDocument(vscode.Uri.file(labelPath));

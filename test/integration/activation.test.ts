@@ -6,7 +6,7 @@ describe('integration: activation', () => {
   it('activates extension and registers core commands', async () => {
     await openWorkspaceFixture('valid', 'hello.zpl');
 
-    const ext = vscode.extensions.getExtension('zpl-viewer.zpl-viewer');
+    const ext = vscode.extensions.getExtension('bash-365.label-studio');
     if (ext && !ext.isActive) {
       await ext.activate();
     }

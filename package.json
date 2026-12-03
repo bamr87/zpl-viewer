@@ -1,10 +1,25 @@
 {
-  "name": "zpl-viewer",
+  "name": "label-studio",
   "displayName": "Label Studio — Labels, Barcodes & Data",
   "description": "Read, create, analyze, import, merge and deploy thermal labels: ZPL II and EPL2 language support, live preview, a barcode studio for 24 symbologies, CSV/JSON data merge, and printer deployment — all offline.",
   "version": "0.4.0",
-  "publisher": "zpl-viewer",
+  "publisher": "bash-365",
   "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#171A33",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "qna": "marketplace",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bash-365/label-studio.git"
+  },
+  "homepage": "https://bash-365.github.io/label-studio/",
+  "bugs": {
+    "url": "https://github.com/bash-365/label-studio/issues"
+  },
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -43,10 +58,6 @@
     }
   },
   "main": "./out/extension.js",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/bamr87/zpl-viewer"
-  },
   "contributes": {
     "languages": [
       {
@@ -64,8 +75,8 @@
         ],
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "./images/file-icon.svg",
-          "dark": "./images/file-icon.svg"
+          "light": "./media/file-icon.svg",
+          "dark": "./media/file-icon.svg"
         }
       },
       {
@@ -81,8 +92,8 @@
         ],
         "configuration": "./language-configuration-epl.json",
         "icon": {
-          "light": "./images/file-icon.svg",
-          "dark": "./images/file-icon.svg"
+          "light": "./media/file-icon.svg",
+          "dark": "./media/file-icon.svg"
         }
       }
     ],
@@ -113,7 +124,7 @@
         {
           "id": "labelStudio",
           "title": "Label Studio",
-          "icon": "images/activity-icon.svg"
+          "icon": "media/activity-icon.svg"
         }
       ]
     },
@@ -122,27 +133,27 @@
         {
           "id": "labelStudio.actionsView",
           "name": "Actions",
-          "icon": "images/activity-icon.svg"
+          "icon": "media/activity-icon.svg"
         },
         {
           "id": "labelStudio.labelsView",
           "name": "Labels",
-          "icon": "images/activity-icon.svg"
+          "icon": "media/activity-icon.svg"
         },
         {
           "id": "labelStudio.dataView",
           "name": "Data sources",
-          "icon": "images/activity-icon.svg"
+          "icon": "media/activity-icon.svg"
         },
         {
           "id": "labelStudio.printersView",
           "name": "Printers",
-          "icon": "images/activity-icon.svg"
+          "icon": "media/activity-icon.svg"
         },
         {
           "id": "labelStudio.templatesView",
           "name": "Templates",
-          "icon": "images/activity-icon.svg"
+          "icon": "media/activity-icon.svg"
         }
       ]
     },
@@ -999,8 +1010,15 @@
     "test:e2e": "node esbuild.mjs && playwright test -c test/e2e/playwright.config.ts",
     "test:all": "npm run test:coverage && npm run test:integration && npm run test:e2e",
     "package:vsix": "vsce package --no-dependencies",
+    "publish:login": "vsce login",
+    "publish:extension": "node ./scripts/publish.mjs",
+    "publish:openvsx": "node ./scripts/publish.mjs --openvsx-only",
+    "publish:check": "node ./scripts/publish.mjs --dry-run",
     "docs:reference": "node scripts/gen-reference-docs.mjs",
-    "docs:check": "node scripts/gen-reference-docs.mjs --check"
+    "docs:check": "node scripts/gen-reference-docs.mjs --check",
+    "docs:install": "npm --prefix site install",
+    "docs:dev": "npm --prefix site run dev",
+    "docs:build": "npm --prefix site run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

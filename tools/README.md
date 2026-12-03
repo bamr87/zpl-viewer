@@ -1,4 +1,4 @@
-# zpl-viewer tools
+# label-studio tools
 
 > Operator scripts vendored from the bamr87 hub; nothing here ships to users, and nothing here is edited in this repo.
 

@@ -5,7 +5,7 @@ description: "**WORKFLOW SKILL** — Prove a feature, change, or fix works the w
 
 <!-- kit: verify v0.1.0 — seeded from bamr87/bamr87 templates/verify/. Fleet standard: bamr87/bamr87 docs/VERIFICATION.md (UPS-QA-50..53). -->
 
-# verify-feature — agent verification of zpl-viewer
+# verify-feature — agent verification of Label Studio
 
 You are verifying that the software works **as a user would experience it**, not that the code looks right. Every claim you make ends in an artifact someone else can open: a screenshot, a `report.json`, a scenario file that re-runs.
 

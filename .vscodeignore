@@ -1,6 +1,6 @@
 # Everything the packaged extension does not need at runtime.
-# Keep: package.json, README.md, CHANGELOG.md, LICENSE, images/ (activity and
-# file icons), syntaxes/, snippets/, language-configuration*.json and out/
+# Keep: package.json, README.md, CHANGELOG.md, LICENSE, media/ (the Marketplace
+# icon, the activity-bar and file icons), syntaxes/, snippets/, language-configuration*.json and out/
 # (the esbuild bundles and the webview HTML).
 
 .vscode/**
@@ -15,6 +15,7 @@ scripts/**
 samples/**
 tools/**
 docs/**
+site/**
 features/**
 verify/**
 public/**
@@ -42,8 +43,12 @@ out/test/**
 # Repository docs that are not the Marketplace listing
 AGENTS.md
 CLAUDE.md
+CONTRIBUTING.md
 PRD.md
 SECURITY.md
+
+# Media: icon.png is the Marketplace icon; its SVG source does not ship
+media/icon.svg
 
 *.vsix
 

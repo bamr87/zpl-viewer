@@ -1,4 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "packages": { ".": { "release-type": "node", "changelog-path": "CHANGELOG.md" } }
+  "bootstrap-sha": "2b86dac42fcee99f1057e601ca08e4c0647cc72a",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
 }

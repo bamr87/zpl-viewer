@@ -1,5 +1,5 @@
 # =============================================================================
-# verify/verify.yml — how to run zpl-viewer the way a USER would
+# verify/verify.yml — how to run Label Studio the way a USER would
 # =============================================================================
 # kit: verify v0.1.0 (seeded from bamr87/bamr87 templates/verify/)
 #

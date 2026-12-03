@@ -1,5 +1,5 @@
 <!-- kit: governance v0.1.0 -->
-# Amendments — zpl-viewer
+# Amendments — label-studio
 
 > The append-only log of changes to [the constitution](../constitution.md).
 
@@ -13,3 +13,4 @@ Process: constitution § 8.
 | --- | --- | --- | --- |
 | [0001](0001-ratify-constitution.md) | Ratify the constitution | ratified on merge | whole constitution |
 | [0002](0002-mission-statement.md) | Missions | proposed | constitution §1; PRD §1.1; ZPL-013 |
+| [0003](0003-repository-label-studio.md) | The repository is bash-365/label-studio | proposed | constitution title |
