@@ -1,0 +1,88 @@
+---
+/**
+ * The live demo widget. All of the behaviour lives in ../scripts/demo.ts, which
+ * drives the extension's own parser, renderer, barcode adapter, validator and
+ * merge engine; this file is the markup it binds to.
+ */
+---
+
+<div class="demo not-content" id="label-demo">
+  <div class="demo-toolbar">
+    <label>
+      Sample
+      <select id="demo-sample"></select>
+    </label>
+    <label>
+      Language
+      <select id="demo-format">
+        <option value="auto" selected>Auto-detect</option>
+        <option value="zpl">ZPL II</option>
+        <option value="epl">EPL2</option>
+      </select>
+    </label>
+    <label>
+      Density
+      <select id="demo-density">
+        <option value="6">6 dpmm (152 dpi)</option>
+        <option value="8" selected>8 dpmm (203 dpi)</option>
+        <option value="12">12 dpmm (300 dpi)</option>
+        <option value="24">24 dpmm (600 dpi)</option>
+      </select>
+    </label>
+    <label class="demo-stock">
+      Stock
+      <input id="demo-width" type="number" min="0.25" max="15" step="0.25" value="4" aria-label="Label width in inches" />
+      ×
+      <input id="demo-height" type="number" min="0.25" max="30" step="0.25" value="6" aria-label="Label height in inches" />
+      in
+    </label>
+  </div>
+
+  <div class="demo-body">
+    <div class="demo-editor">
+      <textarea id="demo-source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Label source (ZPL II or EPL2)"></textarea>
+      <div class="demo-merge" id="demo-merge" hidden>
+        <label>
+          <input type="checkbox" id="demo-merge-toggle" />
+          Merge with <code>products.csv</code>
+        </label>
+        <span id="demo-merge-summary" class="demo-hint"></span>
+      </div>
+    </div>
+
+    <div class="demo-preview">
+      <div class="demo-preview-toolbar" role="toolbar" aria-label="Label preview">
+        <button type="button" data-page="-1" aria-label="Previous label" title="Previous label (PageUp)"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M11 2 4 8l7 6z" fill="currentColor" /></svg></button>
+        <span id="demo-page" aria-live="polite" aria-atomic="true">0 / 0</span>
+        <button type="button" data-page="1" aria-label="Next label" title="Next label (PageDown)"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m5 2 7 6-7 6z" fill="currentColor" /></svg></button>
+        <span class="spacer"></span>
+        <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" data-zoom="fit" title="Fit the label to the panel">Fit</button>
+        <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+      </div>
+      <div class="demo-canvas-wrap" id="demo-canvas-wrap" tabindex="0" aria-label="Label preview; PageUp and PageDown change label, Ctrl with plus or minus zooms">
+        <canvas id="demo-canvas" width="1" height="1" role="img" aria-label="Label preview"></canvas>
+      </div>
+      <div class="demo-status" id="demo-status" role="status" aria-live="polite">Loading the renderer…</div>
+    </div>
+  </div>
+
+  <div class="demo-problems-panel">
+    <h3>Problems <span class="demo-hint" id="demo-problem-count"></span></h3>
+    <ol class="demo-problems" id="demo-problems"></ol>
+  </div>
+</div>
+
+<style is:global>
+  /* A label and its source side by side need more room than a prose column.
+     This widens the content pane on the one page that embeds the demo. */
+  :root:has(#label-demo) {
+    --sl-content-width: 68rem;
+  }
+</style>
+
+<script>
+  import { mountDemo } from "../scripts/demo";
+
+  mountDemo();
+</script>

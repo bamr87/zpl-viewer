@@ -1,0 +1,173 @@
+---
+# The head <title> is "<page title> | <site title>", so this must not repeat
+# the site title. The visible hero heading is set by hero.title below.
+title: ZPL II and EPL2 thermal labels in VS Code
+description: A VS Code extension for thermal labels. Preview ZPL II and EPL2 as you type, check every barcode before it prints, merge CSV or JSON data into templates, import logos and printer captures, and deploy to a printer. Offline, except the label you choose to send.
+template: splash
+editUrl: https://github.com/bash-365/label-studio/edit/main/site/src/content/docs/index.mdx
+hero:
+  title: Label Studio
+  image:
+    # Starlight sizes a `file` hero to a 400x400 square, which would crop a
+    # 4x6 in label, so the image is plain HTML. The relative src works under
+    # any base path because this page is served at the base itself.
+    html: <img class="hero-label" src="hero-label.png" width="1022" height="1532" alt="A 4 by 6 inch shipping label with a ship-to block, a Code 128 tracking barcode, a boxed handling note and a QR code, drawn by Label Studio's renderer from samples/shipping.epl" />
+  tagline: Everything that happens to a thermal label before it leaves the printer. Read it, preview it, check it, merge data through it and deploy it, in ZPL II or EPL2, without leaving VS Code.
+  actions:
+    - text: Download the .vsix
+      link: https://github.com/bash-365/label-studio/releases/latest
+      icon: external
+      variant: primary
+    - text: Try the live demo
+      link: demo/
+      icon: right-arrow
+      variant: secondary
+    - text: Read the docs
+      link: guides/getting-started/
+      icon: open-book
+      variant: minimal
+---
+
+import { Aside, Card, CardGrid, LinkCard, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+import ContributeCards from "../../components/ContributeCards.astro";
+
+<div class="not-content hero-badges">
+  <a href="https://github.com/bash-365/label-studio/releases/latest"><img src="https://img.shields.io/badge/VS%20Code-1.90%2B-94530a" alt="Requires VS Code 1.90 or later" /></a>
+  <a href="https://github.com/bash-365/label-studio/actions/workflows/ci.yml"><img src="https://github.com/bash-365/label-studio/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="https://github.com/bash-365/label-studio/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-MIT-94530a" alt="MIT licence" /></a>
+</div>
+
+## Why it exists
+
+ZPL and EPL are the languages most thermal label printers speak, and they are written by hand far more often than anyone admits: a caret, two letters and a row of numbers per field. The usual way to see what one draws is to print it, or to paste it into a web viewer, which sends your label (and whatever customer data is in it) to someone else's server.
+
+Label Studio draws the label **inside VS Code, from the file itself**, and checks it as you type. A barcode with the wrong check digit, a field that runs off the stock, an EPL format that will never print: each is a squiggle in the editor instead of a ruined roll on the line.
+
+<CardGrid>
+  <Card title="Offline by design" icon="padlock">
+    Parsing, rendering, validation, merge and export all run locally. No HTTP calls, no services, no Docker. The one thing that ever leaves your machine is a label you explicitly deploy, to the printer you configured.
+  </Card>
+  <Card title="Two languages, one model" icon="random">
+    ZPL II and EPL2 parse into one shared representation, so preview, analysis, merge and deploy work the same for both, and a label written in one converts to the other with every approximation reported.
+  </Card>
+  <Card title="Caught before the roll" icon="approve-check">
+    24 barcode symbologies validated for character set, length, check digit and capacity; fields checked against the stock; bars, heights and quiet zones checked for scannability.
+  </Card>
+  <Card title="Nothing else to install" icon="rocket">
+    The renderer, the barcode encoder and the PDF writer ship inside the extension. Install one `.vsix` and open a `.zpl` file.
+  </Card>
+</CardGrid>
+
+## What it does
+
+<div class="feature-grid not-content">
+  <div class="feature-card">
+    <span class="eyebrow">Read</span>
+    <h3>A language mode for labels</h3>
+    <p>Syntax highlighting, hover documentation for every command, completion, an outline and folding, for ZPL II (<code>.zpl</code>, <code>.prn</code>, <code>.lbl</code>) and EPL2 (<code>.epl</code>).</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">View</span>
+    <h3>A live preview</h3>
+    <p>The label on a canvas beside its source, redrawn as you type, with paging and zoom that survive edits. Every ZPL graphic encoding renders, stored graphics included. Export PNG, multi-page PDF or vector SVG.</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">Create</span>
+    <h3>Templates and a barcode studio</h3>
+    <p>Starter labels for shipping, products, asset tags, shelf edges and GS1 cartons, snippets for every common field, and a Barcode Studio that builds and validates a code before inserting it.</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">Modify</span>
+    <h3>Format and convert</h3>
+    <p>Formatters for both languages, barcode field insertion, and conversion between ZPL and EPL that reports every approximation it has to make.</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">Analyze</span>
+    <h3>Metrics and lint</h3>
+    <p>Label geometry, estimated ink coverage and a barcode inventory in one report, and lint rules for data, bounds and scannability running as you type.</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">Import</span>
+    <h3>Logos and captures</h3>
+    <p>PNG and BMP artwork becomes a compressed graphic field; a raw printer capture becomes clean, formatted, editable labels.</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">Integrate</span>
+    <h3>Data merge</h3>
+    <p>Put <code>{"{{placeholders}}"}</code> in any label and merge CSV, TSV, JSON or JSONL through it, with filters, forgiving field matching, automatic escaping and a mapping check.</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">Deploy</span>
+    <h3>Straight to the printer</h3>
+    <p>Raw TCP 9100, a device path or a spool folder, converting the language on the way when the printer speaks the other one, with a dry run and a log.</p>
+  </div>
+</div>
+
+<LinkCard
+  title="Take the feature tour"
+  description="Every capability in the order you would meet it, with labels drawn live by the extension's own renderer."
+  href="features/"
+/>
+
+## Sixty seconds to a preview
+
+<Steps>
+
+1. **Download the extension** from the [latest GitHub Release](https://github.com/bash-365/label-studio/releases/latest): the asset named `label-studio-<version>.vsix`.
+
+2. **Install it.**
+
+   <Tabs syncKey="install">
+     <TabItem label="VS Code">
+       Run **Extensions: Install from VSIX…** from the Command Palette and pick the file, or from a terminal:
+
+       ```bash
+       code --install-extension label-studio-<version>.vsix
+       ```
+     </TabItem>
+     <TabItem label="VSCodium and other editors">
+       Any editor built on VS Code 1.90 or later installs the same file:
+
+       ```bash
+       codium --install-extension label-studio-<version>.vsix
+       ```
+     </TabItem>
+   </Tabs>
+
+3. **Open a label**, any `.zpl` or `.epl` file, or run **Label: New Label from Template**.
+
+4. **Press `Ctrl+K V`** (`Cmd+K V` on macOS) to open the preview beside it, and start typing.
+
+</Steps>
+
+<Aside type="note" title="Marketplace listing">
+  Label Studio is not on the Visual Studio Marketplace or Open VSX yet; a listing is coming. Until then every release attaches its `.vsix`, and installing a newer one upgrades in place.
+</Aside>
+
+```zpl title="hello.zpl"
+^XA
+^CF0,60
+^FO50,50^FDHello, ZPL!^FS
+^CF0,30
+^FO50,130^FDThis is a sample label.^FS
+^FO50,180^GB700,3,3^FS
+^FO50,210^BY3,3,120
+^BCN,120,Y,N,N
+^FD1234567890^FS
+^XZ
+```
+
+That is a whole label: two lines of text, a rule and a Code 128 barcode. [Paste it into the live demo](demo/?sample=hello.zpl) to see it drawn, or change a number and watch it move.
+
+## For collaborators and contributors
+
+<ContributeCards />
+
+## Built with
+
+| Library | Role |
+| --- | --- |
+| [bwip-js](https://github.com/metafloor/bwip-js) | Barcode encoding for all 24 symbologies, in the preview and in every export |
+| [pdf-lib](https://pdf-lib.js.org/) | Multi-page PDF export |
+
+Everything else (the ZPL and EPL parsers, the renderer, the DEFLATE and PNG decoders, the merge engine and the deploy transports) is the extension's own code, with no further runtime dependency. Released under the [MIT licence](https://github.com/bash-365/label-studio/blob/main/LICENSE). Requires VS Code 1.90 or later.

@@ -1,0 +1,24 @@
+---
+title: Page not found
+description: That page does not exist here. The documentation home, the getting-started guide, the feature tour and the live demo are one click away.
+template: splash
+editUrl: false
+hero:
+  tagline: That page is not here. It may have moved, or the link may have been written before the page was renamed.
+---
+
+import { LinkCard, CardGrid } from "@astrojs/starlight/components";
+
+{/* A 404 is served from arbitrary URLs, so every link on it has to be absolute
+    rather than relative. BASE_URL keeps that correct under any base path. */}
+
+<CardGrid>
+  <LinkCard title="Documentation home" description="The overview, and where everything starts." href={import.meta.env.BASE_URL} />
+  <LinkCard title="Getting started" description="Install the extension and preview your first label." href={`${import.meta.env.BASE_URL}guides/getting-started/`} />
+  <LinkCard title="Feature tour" description="Everything the extension does, in the order you would meet it." href={`${import.meta.env.BASE_URL}features/`} />
+  <LinkCard title="Live demo" description="Edit a label in your browser and watch it render, no install required." href={`${import.meta.env.BASE_URL}demo/`} />
+</CardGrid>
+
+Every page on this site is searchable: press `/` or use the search box at the top.
+
+If you followed a link from somewhere on this site and landed here, that is a bug: please [open an issue](https://github.com/bash-365/label-studio/issues/new).

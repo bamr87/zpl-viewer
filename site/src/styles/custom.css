@@ -1,0 +1,416 @@
+/*
+ * Palette taken from the brand mark (media/icon.svg): #171A33 ribbon-ink
+ * ground, #FBF7EE paper stock, #F5A524 amber band. Starlight derives most of
+ * its surfaces from --sl-color-accent and the grey ramp, so overriding those
+ * two families re-skins the whole site. Every text/background pair below
+ * clears WCAG AA (links and buttons are 6:1 or better in both themes).
+ */
+:root {
+  --sl-color-accent-low: #3b2a10;
+  --sl-color-accent: #e0901f;
+  --sl-color-accent-high: #ffd08a;
+
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #eceef6;
+  --sl-color-gray-2: #c6c9d8;
+  --sl-color-gray-3: #8f93ab;
+  --sl-color-gray-4: #5c6079;
+  --sl-color-gray-5: #383b54;
+  --sl-color-gray-6: #22253d;
+  --sl-color-black: #15172a;
+
+  --ls-ink: #171a33;
+  --ls-paper: #fbf7ee;
+  --ls-amber: #f5a524;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #fdebc8;
+  --sl-color-accent: #94530a;
+  --sl-color-accent-high: #5c3205;
+
+  --sl-color-white: #15172a;
+  --sl-color-gray-1: #22253d;
+  --sl-color-gray-2: #383b54;
+  --sl-color-gray-3: #5a5e76;
+  --sl-color-gray-4: #8d91a8;
+  --sl-color-gray-5: #c9cbd9;
+  --sl-color-gray-6: #eceef5;
+  --sl-color-gray-7: #f6f7fb;
+  --sl-color-black: #ffffff;
+}
+
+/* ---------------------------------------------------------------- landing */
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.hero-badges img {
+  height: 20px;
+}
+
+/* The hero image is a rendered 4x6 in label: keep its whole height on screen
+   and give it the paper edge it has in the preview. */
+.hero .hero-html {
+  display: flex;
+  justify-content: center;
+}
+
+.hero .hero-label {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(30rem, 62vh);
+  border-radius: 0.4rem;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+}
+
+/* Starlight's splash hero reserves a lot of ground above and below at this
+   width, which pushes the first section below the fold. */
+.hero {
+  padding-block: clamp(2rem, calc(0.5rem + 6vmin), 5.5rem);
+}
+
+/* ------------------------------------------------------------- feature grid */
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+
+.feature-card {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.6rem;
+  padding: 1rem 1.1rem;
+  background: var(--sl-color-black);
+}
+
+.feature-card h3 {
+  margin-top: 0;
+  font-size: var(--sl-text-lg);
+}
+
+.feature-card p {
+  margin-bottom: 0;
+}
+
+.feature-card .eyebrow {
+  display: inline-block;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-text-accent);
+  margin-bottom: 0.35rem;
+}
+
+/* ---------------------------------------------------------- label previews */
+
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin-block: 1.5rem;
+}
+
+.label-figure {
+  margin: 0;
+  max-width: 100%;
+}
+
+.label-figure canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #ffffff;
+  border-radius: 0.3rem;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+
+.label-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+  max-width: 22rem;
+}
+
+.label-figure-error {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-red-high);
+}
+
+/* -------------------------------------------------------------- live demo */
+
+.demo {
+  --demo-border: var(--sl-color-gray-5);
+  border: 1px solid var(--demo-border);
+  border-radius: 0.6rem;
+  overflow: hidden;
+  margin-block: 1.5rem;
+  background: var(--sl-color-black);
+}
+
+.demo-toolbar,
+.demo-preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--demo-border);
+  background: var(--sl-color-gray-6);
+  font-size: var(--sl-text-sm);
+}
+
+.demo-preview-toolbar {
+  gap: 0.4rem;
+}
+
+.demo-toolbar label,
+.demo-merge label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* The sample names are long; on a phone the picker shrinks rather than
+   pushing the page sideways. */
+.demo-toolbar select {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.demo select,
+.demo button,
+.demo input[type="number"] {
+  font: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-white);
+  background: var(--sl-color-black);
+  border: 1px solid var(--demo-border);
+  border-radius: 0.3rem;
+  padding: 0.2rem 0.5rem;
+}
+
+.demo select,
+.demo button {
+  cursor: pointer;
+}
+
+.demo button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.demo input[type="number"] {
+  width: 4.5rem;
+}
+
+.demo :focus-visible {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 1px;
+}
+
+.demo .spacer {
+  flex: 1 1 auto;
+}
+
+.demo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 34rem;
+}
+
+@media (max-width: 50rem) {
+  .demo-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.demo-editor {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--demo-border);
+  min-width: 0;
+}
+
+.demo-editor textarea {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 24rem;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border: 0;
+  resize: vertical;
+  font-family: var(--__sl-font-mono);
+  font-size: var(--sl-text-code);
+  line-height: 1.55;
+  color: var(--sl-color-white);
+  background: var(--sl-color-black);
+  tab-size: 2;
+  white-space: pre;
+}
+
+.demo-merge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border-top: 1px solid var(--demo-border);
+  background: var(--sl-color-accent-low);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-white);
+}
+
+.demo-merge[hidden] {
+  display: none;
+}
+
+.demo-preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.demo-canvas-wrap {
+  flex: 1 1 auto;
+  overflow: auto;
+  max-height: 46rem;
+  padding: 1rem;
+  /* A neutral, slightly darker ground in both themes, as the VS Code preview
+     shows the label on the editor background. */
+  background:
+    repeating-conic-gradient(var(--sl-color-gray-6) 0% 25%, transparent 0% 50%) 50% / 16px 16px,
+    var(--sl-color-black);
+}
+
+.demo-canvas-wrap canvas {
+  display: block;
+  margin-inline: auto;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+.demo-status {
+  padding: 0.45rem 0.7rem;
+  border-top: 1px solid var(--demo-border);
+  background: var(--sl-color-gray-6);
+  font-size: var(--sl-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-color-gray-2);
+}
+
+.demo-problems-panel {
+  border-top: 1px solid var(--demo-border);
+  padding: 0.75rem 0.85rem 0.85rem;
+}
+
+.demo-problems-panel h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--sl-text-base);
+  color: var(--sl-color-white);
+}
+
+.demo-problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+  font-size: var(--sl-text-sm);
+}
+
+.demo-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--sl-color-gray-6);
+  color: var(--sl-color-gray-2);
+}
+
+.demo-problem:last-child {
+  border-bottom: 0;
+}
+
+.demo-severity {
+  flex: 0 0 auto;
+  min-width: 5.2rem;
+  font-size: var(--sl-text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.demo-problem-error .demo-severity {
+  color: var(--sl-color-red-high);
+}
+
+.demo-problem-warning .demo-severity {
+  color: var(--sl-color-orange-high);
+}
+
+.demo-problem-information .demo-severity {
+  color: var(--sl-color-blue-high);
+}
+
+.demo-problem-ok {
+  color: var(--sl-color-green-high);
+}
+
+.demo-message {
+  flex: 1 1 18rem;
+  color: var(--sl-color-white);
+}
+
+.demo button.demo-message {
+  /* A finding that can select its source text is a button styled as text. */
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--sl-color-gray-4);
+  text-underline-offset: 0.2em;
+}
+
+.demo-meta {
+  font-family: var(--__sl-font-mono);
+  font-size: var(--sl-text-2xs);
+  color: var(--sl-color-gray-3);
+}
+
+.demo-hint {
+  font-size: var(--sl-text-xs);
+  font-weight: normal;
+  color: var(--sl-color-gray-3);
+}
+
+.demo-merge .demo-hint {
+  color: var(--sl-color-gray-2);
+}
+
+.demo-message code {
+  padding: 0 0.25em;
+  border-radius: 0.2rem;
+  font-size: 0.92em;
+  background: var(--sl-color-gray-6);
+}
+
+.demo-preview-toolbar button svg {
+  display: block;
+  margin-block: 0.2rem;
+}

@@ -1,0 +1,25 @@
+# Label Studio
+
+> A VS Code extension (identifier `bash-365.label-studio`) for ZPL II and EPL2 thermal labels. It previews labels on a canvas as you type, exports PNG, PDF and SVG, validates 24 barcode symbologies and the label layout as you type, analyses ink coverage and barcodes, imports PNG/BMP artwork and raw printer captures, merges CSV/TSV/JSON/JSONL data into `{{placeholder}}` templates, converts between ZPL and EPL2, and deploys to printers over raw TCP 9100, a device path or a spool directory. Everything except deployment runs offline. It is installed from the `.vsix` attached to each GitHub Release; it is not yet on the Visual Studio Marketplace or Open VSX.
+
+## Docs
+
+- [Getting started](https://bash-365.github.io/label-studio/guides/getting-started/): install from a .vsix and first use
+- [Feature tour](https://bash-365.github.io/label-studio/features/)
+- [Live demo](https://bash-365.github.io/label-studio/demo/): the extension's own renderer in a browser
+- [Preview and export](https://bash-365.github.io/label-studio/guides/preview-and-export/)
+- [Barcodes](https://bash-365.github.io/label-studio/guides/barcodes/): symbologies, check digits and payload rules
+- [Data merge](https://bash-365.github.io/label-studio/guides/data-merge/): templates, filters and field matching
+- [Analysis and validation](https://bash-365.github.io/label-studio/guides/analysis/): every lint rule id
+- [Import artwork and captures](https://bash-365.github.io/label-studio/guides/import/)
+- [Deploy to a printer](https://bash-365.github.io/label-studio/guides/deploy/)
+- [Commands](https://bash-365.github.io/label-studio/reference/commands/)
+- [Settings](https://bash-365.github.io/label-studio/reference/settings/)
+- [Keyboard shortcuts](https://bash-365.github.io/label-studio/reference/keyboard-shortcuts/)
+- [Troubleshooting](https://bash-365.github.io/label-studio/reference/troubleshooting/)
+
+## Links
+
+- [Source](https://github.com/bash-365/label-studio)
+- [Releases (.vsix downloads)](https://github.com/bash-365/label-studio/releases)
+- [Issues](https://github.com/bash-365/label-studio/issues)
