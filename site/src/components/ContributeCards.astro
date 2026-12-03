@@ -1,0 +1,49 @@
+---
+/**
+ * Link cards for contributors. CONTRIBUTING.md and docs/RELEASING.md are
+ * optional sources (scripts/sync-docs.mjs skips a page whose source does not
+ * exist), so their cards appear only when the generated page does.
+ */
+import { getEntry } from "astro:content";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+const contributing = await getEntry("docs", "contribute/contributing");
+const releasing = await getEntry("docs", "contribute/releasing");
+const base = import.meta.env.BASE_URL;
+---
+
+<CardGrid>
+  {
+    contributing && (
+      <LinkCard
+        title="Contributing"
+        description="Clone, build, run the Extension Development Host, and the conventions a pull request is held to."
+        href={`${base}contribute/contributing/`}
+      />
+    )
+  }
+  <LinkCard
+    title="Testing"
+    description="The four test layers, and why rendering is checked with recorded draw calls instead of golden images."
+    href={`${base}contribute/testing/`}
+  />
+  <LinkCard
+    title="The documentation site"
+    description="How this site is built from the repository's own Markdown, and how the live demo reuses the extension's code."
+    href={`${base}contribute/documentation/`}
+  />
+  {
+    releasing && (
+      <LinkCard
+        title="Releasing"
+        description="How a version is built, packaged as a .vsix and attached to a GitHub Release."
+        href={`${base}contribute/releasing/`}
+      />
+    )
+  }
+  <LinkCard
+    title="Issues and discussions"
+    description="Report a bug, request a feature or ask a question on GitHub."
+    href="https://github.com/bash-365/label-studio/issues"
+  />
+</CardGrid>

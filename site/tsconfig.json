@@ -1,0 +1,18 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*.ts", "**/*.astro"],
+  "exclude": ["dist", "node_modules"],
+  "compilerOptions": {
+    // The demo imports the extension's own modules from ../src and ../webview,
+    // and TypeScript checks them under these options. The extension imports
+    // types without `import type` (its esbuild build does not need it), so
+    // Astro's verbatimModuleSyntax would fail on code this site does not own.
+    // isolatedModules stays on, which is what the Vite build relies on.
+    "verbatimModuleSyntax": false,
+    // CI installs only site/, so the bwip-js import in webview/barcodeAdapter.ts
+    // resolves to the site's copy, as the Vite alias in astro.config.mjs does.
+    "paths": {
+      "bwip-js": ["./node_modules/bwip-js/dist/bwip-js.d.ts"]
+    }
+  }
+}

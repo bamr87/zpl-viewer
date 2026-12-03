@@ -1,0 +1,159 @@
+---
+title: Feature tour
+description: Everything Label Studio does, in the order you would meet it, with labels drawn live by the extension's own renderer. Language support, the preview, templates and barcodes, conversion, analysis, import, data merge and deployment.
+editUrl: https://github.com/bash-365/label-studio/edit/main/site/src/content/docs/features.mdx
+sidebar:
+  order: 4
+---
+
+import { Aside, CardGrid, LinkCard, Tabs, TabItem } from "@astrojs/starlight/components";
+import LabelPreview from "../../components/LabelPreview.astro";
+
+This is the whole extension in the order you would meet it. Every label on this page is drawn in your browser by the extension's own parser and renderer, from the files in the repository's `samples/` folder: nothing here is a screenshot. Each section links to the guide that covers it properly.
+
+## Read: a language mode for labels
+
+Open a `.zpl`, `.zpl2`, `.prn` or `.lbl` file for ZPL II, or `.epl` or `.epl2` for EPL2, and the editor understands it:
+
+- **Syntax highlighting** that tells commands, parameters, field data and comments apart. The code on this site is highlighted by the same grammar.
+- **Hover documentation** for every command, with its parameters.
+- **Completion** of command names as you type, and **snippets** for whole fields and labels.
+- **An outline** of the document's labels and fields, and **folding** for each label.
+- **Diagnostics** in the Problems panel as you type: syntax in each language, plus lint rules that check what the label will actually do.
+
+```zpl title="samples/shipping.zpl (excerpt)"
+^FX --- Separator + Tracking barcode ---
+^FO30,440^GB750,3,3^FS
+^FO30,470^BY3,3,120
+^BCN,120,Y,N,N
+^FD1Z999AA10123456784^FS
+```
+
+## View: the live preview
+
+<div class="label-row">
+  <LabelPreview sample="shipping.zpl" width={300} alt="The ZPL shipping sample: from and to address blocks, a Code 128 tracking barcode and a QR code" caption="samples/shipping.zpl, drawn from ZPL II." />
+  <LabelPreview sample="shipping.epl" width={300} alt="The EPL2 shipping sample: ship-to block, a Code 128 tracking barcode in a box, and a QR code" caption="samples/shipping.epl, the same kind of label written in EPL2, through the same renderer." />
+</div>
+
+`Ctrl+K V` (`Cmd+K V`) opens the preview beside the source, and it redraws as you type. A file of many labels pages with `PageUp` and `PageDown`; the label you are on and the zoom survive every edit, so fixing label 37 does not throw you back to label 1.
+
+The preview draws text, boxes, lines, diagonals, circles, ellipses, barcodes and graphics, and **every ZPL graphic encoding**: plain ASCII hex, Zebra's compressed hex, `:B64:` and `:Z64:`, and graphics downloaded with `~DG` or `~DY` and recalled with `^XG` or `^IM`. A graphic with a bad checksum still renders as far as it decodes.
+
+| Export | What you get |
+| --- | --- |
+| PNG | The label showing, one pixel per printer dot. |
+| PDF | Every label, one page each, at the label's real size. |
+| SVG | Every label as vector, barcodes included, sharp at any size and diffable as text. |
+
+<LinkCard title="Preview and export" description="Opening the preview, paging, zoom, live refresh and the three export formats." href="../guides/preview-and-export/" />
+
+## Create: templates, snippets and a barcode studio
+
+**Label: New Label from Template** starts from a working label: a 4 × 6 in shipping label, a 4 × 2 in product label, a 2 × 1 in asset tag, a 2 × 1 in shelf-edge label with an EAN-13, a GS1 carton label with SSCC and GTIN, and EPL2 basic and shipping labels. Each opens filled with sample data, or with its `{{placeholders}}` kept, ready to merge.
+
+**Barcode Studio** builds one barcode at a time: pick from 24 symbologies, type the data, adjust module width, bar height or 2-D magnification and error correction, and watch it render beside a list of anything wrong with the data. Then insert it into the label as ZPL or EPL2, copy it, or export it as a PNG.
+
+<div class="feature-grid not-content">
+  <div class="feature-card">
+    <span class="eyebrow">Linear</span>
+    <p>Code 128, GS1-128, Code 39, Code 93, Code 11, Codabar, Interleaved 2 of 5, Industrial 2 of 5, ITF-14, MSI Plessey, Plessey, EAN-13, EAN-8, UPC-A, UPC-E, GS1 DataBar</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">Postal</span>
+    <p>POSTNET, PLANET</p>
+  </div>
+  <div class="feature-card">
+    <span class="eyebrow">2-D</span>
+    <p>QR Code, Data Matrix, PDF417, MicroPDF417, Aztec Code, MaxiCode</p>
+  </div>
+</div>
+
+<LinkCard title="Barcodes" description="Every symbology with its ZPL and EPL command, check digits, the Barcode Studio and the payload rules." href="../guides/barcodes/" />
+
+## Modify: format and convert
+
+**Label: Format Label Document** puts each ZPL command on its own line and upper-cases command names, both configurable; EPL2 keeps its case, because EPL command letters are case-sensitive. **Label: Convert Label to Another Printer Language** turns ZPL into EPL2 or back. Both languages parse into one shared representation, so conversion works on what the label draws, and every approximation (EPL2 has no circle or diagonal, and only five bitmap font sizes) is reported rather than dropped.
+
+## Analyze: catch it before the roll
+
+Lint rules run as you type, on the parsed label, for both languages: barcode data the symbology cannot encode, wrong check digits, fields off the stock, bars too thin or too short to scan, quiet zones too small, EPL formats that will reprint the previous label or never print at all. Each finding has a stable rule id such as `barcode.check-digit` or `layout.clipped`.
+
+**Label: Analyze Label (metrics + findings)** puts it all in one Markdown report: per label, the size, what it contains, its content bounds, the estimated ink coverage and the fonts used; a table of every barcode with its validation status; and every finding by severity.
+
+<LinkCard title="Analysis and validation" description="Every rule, the settings that switch each group off, and the report." href="../guides/analysis/" />
+
+## Import: logos and captures
+
+<Tabs>
+  <TabItem label="Artwork">
+    **Label: Import Image as Label Graphic** turns a PNG (any bit depth, interlaced or not, with transparency) or a BMP into a `^GF` field in ZPL or a `GW` field in EPL2. Threshold or Floyd-Steinberg dithering, a maximum width with box-average downscaling, inversion, trimming and rotation are all settings, and the ZPL field is compressed with Zebra's run-length scheme.
+  </TabItem>
+  <TabItem label="Printer captures">
+    **Label: Import Printer Capture** takes a spool file or a port capture (control characters, driver preamble, labels run together on one line) and gives back clean labels: control characters stripped, the language detected, the stream split into labels and each one formatted.
+  </TabItem>
+</Tabs>
+
+<LinkCard title="Import artwork and captures" description="Supported image formats, the conversion settings, and what capture import does to a stream." href="../guides/import/" />
+
+## Integrate: data merge
+
+Put `{{placeholders}}` in any label and it becomes a template. **Label: Merge Data Into Labels** expands it over every row of a CSV, TSV, JSON or JSONL file, one label per row:
+
+```zpl title="samples/product-template.zpl (excerpt)"
+^FO20,20^FD{{name}}^FS
+^FO20,80^FDSKU: {{sku|upper}}^FS
+^FO20,144^FDLocation: {{aisle}}-{{bin|pad:3}}^FS
+^FO20,185^BY2,3,80
+^BCN,80,Y,N,N
+^FD{{sku|upper}}^FS
+```
+
+<div class="label-row">
+  <LabelPreview sample="product-template.zpl" merge="products.csv" page={0} width={300} alt="Merged product label for Widget Deluxe Red, SKU WD-001-RED, location A-007" caption="Row 1 of samples/products.csv, merged." />
+  <LabelPreview sample="product-template.zpl" merge="products.csv" page={3} width={300} alt="Merged product label for Sprocket, heavy duty, SKU SPR-9,000, location C-003" caption="Row 4: a comma inside a quoted field, parsed as RFC 4180." />
+</div>
+
+Filters (`upper`, `lower`, `trim`, `title`, `digits`, `alnum`, `left:n`, `right:n`, `pad:n`, `padright:n`, `default:value`) chain with `|`. Field names match forgivingly, nested JSON flattens to dotted paths, and data containing `^` or `~` is escaped automatically so it can never be read as a command. **Label: Check Data Mapping** reports which placeholders resolved, which did not and which columns went unused, before you print a roll of blanks.
+
+<LinkCard title="Data merge" description="Templates, data sources, field matching, every filter and the mapping check." href="../guides/data-merge/" />
+
+## Deploy: straight to the printer
+
+Configure printers once, in workspace settings so the team shares them, or in your own:
+
+```jsonc
+"labelStudio.printers": [
+  { "name": "Warehouse ZT411", "transport": "tcp", "host": "192.168.1.50", "port": 9100, "format": "zpl", "dpmm": 8 },
+  { "name": "Bench LP2844", "transport": "file", "path": "/dev/usb/lp0", "format": "epl", "dpmm": 8 },
+  { "name": "Spool folder", "transport": "directory", "path": "./spool", "format": "zpl", "dpmm": 12 }
+]
+```
+
+**Label: Deploy Label to Printer** sends the label over raw TCP, to a device or file, or into a spool folder, converting ZPL to EPL2 (or back) when the printer speaks the other language. **Label: Deploy Label (dry run)** shows the exact bytes without connecting, and every send is logged.
+
+<Aside type="caution" title="A printer is a write primitive">
+  A printer a workspace defines can write files or open connections, so it always asks before sending, whatever your settings say; and in Restricted Mode, printers come only from your user settings.
+</Aside>
+
+<LinkCard title="Deploy to a printer" description="Adding printers, the three transports, conversion, the dry run, the log and the safeguards." href="../guides/deploy/" />
+
+## Where to find things
+
+Every action is reachable without the Command Palette.
+
+| Surface | What it gives you |
+| --- | --- |
+| **Activity bar → Label Studio** | Five views: **Actions** (every command, grouped), **Labels** (workspace label files by language), **Data sources**, **Printers**, **Templates**. |
+| **Tree item menus** | Right-click a label, data source, printer or template for the actions that apply to it; the common ones are icons on the row. |
+| **Editor title bar** | Preview and Analyze buttons, with everything else under a **Label Studio** submenu. |
+| **Editor and Explorer right-click** | The **Label Studio** submenu; data actions on `.csv` and `.json` files; image import on `.png` and `.bmp` files. |
+| **Status bar** | The label's language; hover for the stock size and density, click for every action. |
+| **Preview toolbar** | Paging, zoom, refresh, PNG, PDF and SVG export, and `⋯` for everything else. |
+| **File → New File…** | **New Label from Template**, before any label file exists. |
+| **Keyboard** | `Ctrl+K V` opens the preview to the side, `Ctrl+K L` opens the action list (`Cmd` on macOS). |
+
+<CardGrid>
+  <LinkCard title="Commands" description="Every command, its identifier, and where it appears." href="../reference/commands/" />
+  <LinkCard title="Settings" description="Every setting with its type, default and allowed values." href="../reference/settings/" />
+</CardGrid>

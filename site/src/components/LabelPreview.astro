@@ -1,0 +1,41 @@
+---
+/**
+ * One label, drawn in the browser by the extension's own renderer from a file
+ * in samples/. Behaviour is in ../scripts/previews.ts; Astro includes that
+ * script once however many previews a page has.
+ */
+interface Props {
+  /** A file name in the repository's samples/ directory. */
+  sample: string;
+  /** Accessible description of what the label shows. */
+  alt: string;
+  caption?: string;
+  /** A data source in samples/ to merge the template with first. */
+  merge?: string;
+  /** Zero-based label to show from a multi-label document. */
+  page?: number;
+  /** Display width in CSS pixels. */
+  width?: number;
+}
+
+const { sample, alt, caption, merge, page = 0, width = 320 } = Astro.props;
+---
+
+<figure class="label-figure not-content">
+  <canvas
+    data-label-sample={sample}
+    data-label-merge={merge}
+    data-label-page={page}
+    data-label-width={width}
+    width={width}
+    height="1"
+    role="img"
+    aria-label={alt}></canvas>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  import { renderPreviews } from "../scripts/previews";
+
+  renderPreviews();
+</script>

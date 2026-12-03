@@ -81,13 +81,14 @@ jobs:
     secrets: inherit
 
   # This package is a VS Code extension, not an npm library: the shared
-  # `bamr87/.github` publish.yml would `npm publish` the extension source as
-  # `zpl-viewer` and fail without NPM_TOKEN (issue #48). Package the extension
-  # with vsce and attach the .vsix to the GitHub Release instead.
+  # `bamr87/.github` publish.yml would `npm publish` the extension source and
+  # fail without NPM_TOKEN (issue #48). Package the extension with vsce, attach
+  # the .vsix to the GitHub Release, and publish it to the Visual Studio
+  # Marketplace and Open VSX under the `bash-365` publisher.
   #
-  # Marketplace / Open VSX publishing is deliberately NOT here: it needs a
-  # registered publisher and the owner's VSCE_PAT / OVSX_PAT secrets. Add that
-  # step after this one once they exist.
+  # Each registry is opt-in: without its secret (VSCE_PAT, OVSX_PAT) the step is
+  # skipped and the release still succeeds with the .vsix attached, so releasing
+  # is safe before the secrets exist (docs/RELEASING.md).
   package:
     needs: release
     if: needs.release.outputs.release_created == 'true'
@@ -124,3 +125,29 @@ jobs:
           TAG: ${{ needs.release.outputs.tag_name }}
           FILE: ${{ steps.vsix.outputs.file }}
         run: gh release upload "$TAG" "$FILE" --clobber
+      # A step's `if:` cannot read secrets, so this step reports which tokens
+      # exist (as true/false, never the value), and each token is handed only to
+      # the one step that publishes with it.
+      - name: Which registries have a token?
+        id: tokens
+        env:
+          HAS_VSCE: ${{ secrets.VSCE_PAT != '' }}
+          HAS_OVSX: ${{ secrets.OVSX_PAT != '' }}
+        run: |
+          echo "vsce=$HAS_VSCE" >> "$GITHUB_OUTPUT"
+          echo "ovsx=$HAS_OVSX" >> "$GITHUB_OUTPUT"
+          [ "$HAS_VSCE" = "true" ] || echo "::notice::No VSCE_PAT secret; skipping the Visual Studio Marketplace."
+          [ "$HAS_OVSX" = "true" ] || echo "::notice::No OVSX_PAT secret; skipping Open VSX."
+      - name: Publish to the Visual Studio Marketplace
+        if: steps.tokens.outputs.vsce == 'true'
+        env:
+          # vsce reads the token from the environment, never from argv.
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          FILE: ${{ steps.vsix.outputs.file }}
+        run: npx @vscode/vsce publish --no-dependencies --packagePath "$FILE"
+      - name: Publish to Open VSX
+        if: steps.tokens.outputs.ovsx == 'true'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          FILE: ${{ steps.vsix.outputs.file }}
+        run: npx --yes ovsx publish "$FILE"

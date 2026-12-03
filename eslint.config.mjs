@@ -17,6 +17,8 @@ export default tseslint.config(
       // Evidence bundles and fixtures are data, not code.
       'test/evidence/**',
       'test/fixtures/**',
+      // The documentation site lints and checks itself (astro check).
+      'site/**',
     ],
   },
   js.configs.recommended,

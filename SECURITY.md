@@ -2,7 +2,7 @@
 
 # Security Policy
 
-> How to report a vulnerability in Label Studio (`zpl-viewer`), which versions get fixes, and what the extension's security surface is.
+> How to report a vulnerability in Label Studio (`bash-365.label-studio`), which versions get fixes, and what the extension's security surface is.
 
 ## Supported versions
 

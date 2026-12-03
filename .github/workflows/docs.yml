@@ -1,0 +1,145 @@
+# Builds the documentation site in site/ and publishes it to GitHub Pages at
+# https://bash-365.github.io/label-studio/.
+#
+# The site is a static Astro/Starlight build. Its guide and reference pages are
+# generated from the repository's own markdown by site/scripts/sync-docs.mjs,
+# its live demo imports the extension's parser, renderer and barcode adapter,
+# and its code samples are highlighted with the extension's grammars. That is
+# why a change to docs/, the samples, the brand mark, the pure layer the demo
+# runs, the grammars, or the contributed surface rebuilds it as well as a
+# change to site/ itself.
+#
+# Node 22, which Astro 7 requires (22.12 or newer). The extension's CI uses
+# Node 22 as well, but the two toolchains stay independent: the site has its
+# own package.json and lockfile, only site/ is installed here, and nothing it
+# installs reaches the .vsix.
+#
+# This is a project Pages site, so GitHub serves it under /label-studio/ as it
+# is; SITE_BASE below only has to agree with that.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/**"
+      - "media/**"
+      - "samples/**"
+      - "syntaxes/**"
+      # The pure layer the live demo bundles (its whole import graph).
+      - "src/core/**"
+      - "src/renderer/**"
+      - "src/barcode/**"
+      - "src/data/**"
+      - "src/formats/**"
+      - "src/analysis/**"
+      - "src/emit/**"
+      - "src/image/**"
+      - "src/zplParser.ts"
+      - "src/zplCommands.ts"
+      - "src/validation.ts"
+      - "src/formatting.ts"
+      - "webview/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "CONTRIBUTING.md"
+      - "package.json"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - "docs/**"
+      - "media/**"
+      - "samples/**"
+      - "syntaxes/**"
+      # The pure layer the live demo bundles (its whole import graph).
+      - "src/core/**"
+      - "src/renderer/**"
+      - "src/barcode/**"
+      - "src/data/**"
+      - "src/formats/**"
+      - "src/analysis/**"
+      - "src/emit/**"
+      - "src/image/**"
+      - "src/zplParser.ts"
+      - "src/zplCommands.ts"
+      - "src/validation.ts"
+      - "src/formatting.ts"
+      - "webview/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "CONTRIBUTING.md"
+      - "package.json"
+      - ".github/workflows/docs.yml"
+  # Lets a documentation fix be republished without an empty commit.
+  workflow_dispatch:
+
+env:
+  SITE_URL: https://bash-365.github.io
+  SITE_BASE: /label-studio
+  ASTRO_TELEMETRY_DISABLED: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Starlight's "Last updated" date comes from each page's git history.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        working-directory: site
+        run: npm ci
+
+      - name: Build
+        working-directory: site
+        run: npm run build
+
+      - name: Check the built site for broken internal links
+        working-directory: site
+        run: node scripts/check-links.mjs dist
+
+      # The artifact is deployed as it is; without this file Pages would run
+      # Jekyll over it, which drops Astro's _astro/ directory.
+      - name: Mark the build as plain static files
+        run: touch site/dist/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    # Pull requests build and link-check, but only main publishes.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      # Never cancel a deployment half-way; let the newer one queue behind it.
+      group: docs-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

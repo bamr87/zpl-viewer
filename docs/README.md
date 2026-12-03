@@ -1,5 +1,5 @@
 <!-- kit: sdlc v0.1.0 · docs index (UPS-DOC-03). tools/docs_index.py --write fills the span from each document's summary line. -->
-# zpl-viewer documentation
+# label-studio documentation
 
 > Every document in this repository, one line each — start with the root README, and see AGENTS.md for how to work here.
 
@@ -13,8 +13,9 @@
 | Document | What it covers |
 | --- | --- |
 | [`AGENTS.md`](../AGENTS.md) | Label Studio's direction is to become the ultimate open home for all things thermal labels: data, tools, resources and transparency, with offline ZPL II and EPL2 preview, authoring, analysis, merge and deploy for everyone… |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How to build, run and test Label Studio from a clone, how the code is layered, and the conventions a pull request follows. |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Release history: the notable changes in each version, newest first. |
-| [`SECURITY.md`](../SECURITY.md) | How to report a vulnerability in Label Studio (`zpl-viewer`), which versions get fixes, and what the extension's security surface is. |
+| [`SECURITY.md`](../SECURITY.md) | How to report a vulnerability in Label Studio (`bash-365.label-studio`), which versions get fixes, and what the extension's security surface is. |
 | [`PRD.md`](../PRD.md) | Product requirements for Label Studio: problem, users, goals, scope and proposed success metrics, derived from this repo's README, agent docs, config and code, with anything they do not state marked **TBD**. |
 | [`src/`](../src/README.md) | What each source module does and which layer it belongs to — the vscode layer, the pure layer shared with the webview, and the node-only layer. |
 | [`tools/`](../tools/README.md) | Operator scripts vendored from the bamr87 hub; nothing here ships to users, and nothing here is edited in this repo. |
@@ -23,9 +24,18 @@
 
 | Document | What it covers |
 | --- | --- |
+| [`docs/analysis.md`](analysis.md) | The diagnostics Label Studio runs as you type, every rule they report with its id, the settings that switch each group off, and the analysis report: label geometry, ink coverage, a barcode inventory and every finding in one Markdown… |
+| [`docs/barcodes.md`](barcodes.md) | The 24 symbologies Label Studio renders, validates and writes, the Barcode Studio that builds a field interactively, and the payload and scannability checks that catch an unreadable code before a roll of labels is printed. |
 | [`docs/constitution.md`](constitution.md) | The rules every change to this repo must satisfy, whoever makes it — a human or an AI agent. Agents read this before [AGENTS.md](../AGENTS.md) conventions, the [PRD](../PRD.md), or the [feature catalog](../features/features.yml). Ratified… |
+| [`docs/data-merge.md`](data-merge.md) | Turn any label into a template with `{{placeholders}}`, merge it against a CSV, TSV, JSON or JSONL file to get one label per row, transform values with filters, and check the mapping before printing a thousand blanks. |
+| [`docs/deploy.md`](deploy.md) | Configure printers once, send a label over raw TCP 9100, to a device path or into a spool folder, convert it to the printer's language on the way, rehearse with a dry run, and read the deployment log; plus the safeguards around a printer a… |
+| [`docs/getting-started.md`](getting-started.md) | Install Label Studio from a release `.vsix`, open a ZPL II or EPL2 label, preview it beside its source, start a new one from a template, and find every action without knowing its name. |
+| [`docs/import.md`](import.md) | Bring a PNG or BMP logo into a label as a printable graphic field, with control over threshold, dithering, size, trimming and rotation, and turn a raw printer capture into clean, editable labels. |
+| [`docs/preview-and-export.md`](preview-and-export.md) | How the live preview draws ZPL II and EPL2 labels, how to page and zoom through a file of many labels, and how to save them as PNG, multi-page PDF or vector SVG. |
+| [`docs/RELEASING.md`](RELEASING.md) | How a version of Label Studio is cut, packaged and published: release-please, the `.vsix` on each GitHub Release, and the Visual Studio Marketplace and Open VSX under the `bash-365` publisher. |
 | [`docs/testing.md`](testing.md) | The four test layers, what each one proves, why rendering is checked with recorded draw calls instead of golden images, and the test-only preview hook. |
-| [`docs/adr/`](adr/README.md) | The decisions about zpl-viewer that are hard to reverse, one numbered record each, with the format every new ADR follows. |
+| [`docs/troubleshooting.md`](troubleshooting.md) | Common problems with the preview, barcodes, label size, data merge, image import and deployment, and how to fix each one. |
+| [`docs/adr/`](adr/README.md) | The decisions about Label Studio that are hard to reverse, one numbered record each, with the format every new ADR follows. |
 | [`docs/amendments/`](amendments/README.md) | The append-only log of changes to [the constitution](constitution.md). |
 
 ### `docs/reference/`

@@ -1,4 +1,4 @@
-# PRD — Label Studio (zpl-viewer)
+# PRD — Label Studio (bash-365/label-studio)
 
 > Product requirements for Label Studio: problem, users, goals, scope and proposed success metrics, derived from this repo's README, agent docs, config and code, with anything they do not state marked **TBD**.
 
@@ -123,4 +123,4 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 
 ## 8. Links
 
-- [README.md](README.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG.md](CHANGELOG.md) · [Issues](https://github.com/bamr87/zpl-viewer/issues) (the backlog of record)
+- [README.md](README.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG.md](CHANGELOG.md) · [Issues](https://github.com/bash-365/label-studio/issues) (the backlog of record)

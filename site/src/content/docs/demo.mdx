@@ -1,0 +1,47 @@
+---
+title: Live demo
+description: Edit ZPL II or EPL2 in your browser and watch it render, using Label Studio's own parser, renderer, barcode encoder, validator and merge engine, the same code the VS Code preview runs.
+editUrl: https://github.com/bash-365/label-studio/edit/main/site/src/content/docs/demo.mdx
+sidebar:
+  order: 3
+# The demo wants the horizontal space the table of contents would take.
+tableOfContents: false
+---
+
+import { Aside, LinkCard } from "@astrojs/starlight/components";
+import LabelDemo from "../../components/LabelDemo.astro";
+
+Everything below runs in your browser. It is not a video and not a mock-up: the label is parsed by `parseLabel`, drawn by `drawPage` with barcodes from `BwipBarcodeRenderer`, and checked by `validateLabelSource`, **the same modules the extension's preview loads inside VS Code**, imported straight from the repository.
+
+<LabelDemo />
+
+## What to try
+
+- **Change a number.** Move a field with its `^FO` coordinates, or make the tracking barcode taller with the `120` in `^BCN,120`. The label redraws as you type.
+- **Break a barcode.** Add a letter to the end of `^FD1Z999AA10123456784^FS`; Code 128 takes it. Now pick `product.zpl`, change `^BCN` to `^BEN` (EAN-13) and watch the Problems list explain why `WD001RED` cannot be encoded. Click a problem to select the text it is about.
+- **Push a field off the label.** Change `^FO600,700` to `^FO790,700` and the QR code is reported as `layout.clipped`.
+- **Switch languages.** Pick `shipping.epl`: the same shipping label in EPL2, detected automatically and drawn through the same renderer.
+- **Merge data.** Pick `product-template.zpl`, tick **Merge with products.csv**, and page through four labels, one per row, with the SKU upper-cased and the bin padded to three digits by the template's filters.
+- **Change the stock.** Shrink the stock to 2 × 1 in: labels that set `^PW` and `^LL` keep their own size, and `hello.zpl`, which does not, is reported as running off the edge.
+
+<Aside type="note" title="What the demo leaves out">
+  This page is a taste, not the product. The extension adds hover documentation and completion, the outline, the formatter, PNG, PDF and SVG export, the Barcode Studio, image and capture import, conversion between languages, the analysis report, and deployment to a real printer.
+</Aside>
+
+## The same code, three places
+
+The pure layer of the extension (`src/core/`, `src/renderer/`, `src/barcode/`, `src/data/` and the rest) has no `vscode`, `fs`, `net` or `zlib` import. That one rule is what lets a single implementation serve three environments:
+
+| Environment | What it runs |
+| --- | --- |
+| **The extension host** | Validation, analysis, merge, conversion, SVG export and deployment |
+| **The preview webview** | Parsing and drawing on a canvas, PNG and PDF export: the bundle inside VS Code |
+| **This page, and the test suite** | The same modules again, in a browser and under Vitest |
+
+If a label renders wrongly here, it renders wrongly in the extension too, which is a good reason to keep the demo honest.
+
+<LinkCard
+  title="Install the extension"
+  description="Preview your own labels in VS Code, with export, analysis, merge and deploy."
+  href="../guides/getting-started/"
+/>

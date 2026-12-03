@@ -24,7 +24,7 @@ describe('integration: export commands', () => {
 
   it('exports PNG and PDF files', async () => {
     await openWorkspaceFixture('valid', 'hello.zpl');
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zpl-viewer-test-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'label-studio-test-'));
     const pngUri = vscode.Uri.file(path.join(dir, 'out.png'));
     const pdfUri = vscode.Uri.file(path.join(dir, 'out.pdf'));
 
@@ -47,7 +47,7 @@ describe('integration: export commands', () => {
     //
     // The label is written here rather than taken from the shared fixture
     // workspace, whose buffers earlier tests have already edited.
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zpl-viewer-test-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'label-studio-test-'));
     const labelPath = path.join(dir, 'svg-export.zpl');
     fs.writeFileSync(
       labelPath,

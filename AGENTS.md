@@ -1,12 +1,12 @@
 <!-- kit: sdlc v0.1.0 · AGENTS.md is the CANONICAL agent instructions file (decision D4, UPS-AGENT-07/08). -->
 
-# zpl-viewer
+# label-studio
 
 > Label Studio's direction is to become the ultimate open home for all things thermal labels: data, tools, resources and transparency, with offline ZPL II and EPL2 preview, authoring, analysis, merge and deploy for everyone ([constitution](docs/constitution.md) §1).
 
 ## What this repo is
 
-**Label Studio** (package name `zpl-viewer`, kept for extension-identity stability) is a VS Code extension for everything that happens to a thermal label before it reaches the printer: read, create, modify, analyze, import, merge and deploy, in ZPL II (`.zpl`, `.zpl2`, `.prn`, `.lbl`) and EPL2 (`.epl`, `.epl2`). Everything except deployment runs offline and in-process: each language parses into the shared drawing-op IR (`src/renderer/ir.ts`), `src/renderer/draw.ts` renders it to Canvas 2D, and pure-JS libraries (`bwip-js` for barcodes, `pdf-lib` for PDF) do the rest. The only socket in the codebase is `src/deploy/transports.ts`, used when a user explicitly deploys. It serves developers and warehouse/IT staff who write or troubleshoot labels.
+**Label Studio** (extension id `bash-365.label-studio`; the repository was `bamr87/zpl-viewer` until 2026-12-03) is a VS Code extension for everything that happens to a thermal label before it reaches the printer: read, create, modify, analyze, import, merge and deploy, in ZPL II (`.zpl`, `.zpl2`, `.prn`, `.lbl`) and EPL2 (`.epl`, `.epl2`). Everything except deployment runs offline and in-process: each language parses into the shared drawing-op IR (`src/renderer/ir.ts`), `src/renderer/draw.ts` renders it to Canvas 2D, and pure-JS libraries (`bwip-js` for barcodes, `pdf-lib` for PDF) do the rest. The only socket in the codebase is `src/deploy/transports.ts`, used when a user explicitly deploys. It serves developers and warehouse/IT staff who write or troubleshoot labels. User documentation is published at <https://bash-365.github.io/label-studio/>, built from `docs/` by `site/`.
 
 "Done" means ESLint is clean, `npm run build` passes (it typechecks the host, the webview and the tests, then writes the esbuild bundles `out/extension.js` and `out/webview/`), and the test pipeline is green — Vitest unit plus renderer draw-call geometry above its coverage floor (which also checks the generated reference docs), VS Code extension-host integration, and Playwright e2e — as run by the 3-OS CI matrix (`.github/workflows/ci.yml`, Node 22).
 
@@ -25,7 +25,9 @@ npm run test:coverage        # the same, failing below the coverage floor in vit
 npm run test:integration     # VS Code extension-host suite (@vscode/test-electron)
 npm run test:e2e             # Playwright webview tests (first: npx playwright install chromium)
 npm run test:all             # full pipeline: coverage + integration + e2e
-npm run package:vsix         # build and package <name>-<version>.vsix
+npm run package:vsix         # build and package label-studio-<version>.vsix
+npm run publish:check        # verify publishing tokens in .env without publishing (docs/RELEASING.md)
+npm run docs:install && npm run docs:dev  # the documentation site in site/ (Astro + Starlight)
 npm run docs:reference       # regenerate docs/reference/*.md from package.json contributes
 ```
 
@@ -41,12 +43,13 @@ Docs gates: `python3 tools/unwrap-prose.py --check` (one paragraph per line) and
 | `esbuild.mjs`, `eslint.config.mjs`, `vitest.config.mts`, `tsconfig.json` | Build, lint, test and typecheck configuration (`webview/tsconfig.json` and `test/tsconfig.json` cover the other two TypeScript projects) |
 | `syntaxes/`, `snippets/`, `language-configuration*.json` | TextMate grammars, snippets and editor behaviour for ZPL and EPL |
 | `samples/` | Example labels and a sample data source (opened by the Run Extension launch config) |
-| `docs/` | Docs index, ADRs (`docs/adr/`), the testing guide, and generated reference (`docs/reference/`) |
-| `scripts/` | Node maintenance scripts: `gen-reference-docs.mjs`, `gen-verify-harness.mjs` (the preview harness page for e2e and the verify kit), `smoke-test.mjs` |
+| `site/` | The documentation site (Astro + Starlight, its own `package.json`); `site/scripts/sync-docs.mjs` generates its guide and reference pages from `docs/`, `CHANGELOG.md` and `CONTRIBUTING.md`, and its live demo imports the parser and renderer from `src/` ([site/README.md](site/README.md)) |
+| `docs/` | The user guides (the source of the site's guide pages), the testing guide, `RELEASING.md`, ADRs (`docs/adr/`), the constitution and its amendments, and generated reference (`docs/reference/`); indexed in [docs/README.md](docs/README.md) |
+| `scripts/` | Node maintenance scripts: `gen-reference-docs.mjs`, `gen-verify-harness.mjs` (the preview harness page for e2e and the verify kit), `smoke-test.mjs`, and `publish.mjs` + `load-env.mjs` behind the `publish:*` scripts |
 | `tools/` | Vendored fleet tools (`unwrap-prose.py`, `docs_index.py`) |
 | `features/`, `verify/` | Feature index (`features/v1`) and the user-scenario verification kit |
 | `public/` | Vendored fleet feedback widget scripts |
-| `images/` | Extension and file icons |
+| `media/` | The Marketplace icon (`icon.png`, from `icon.svg`), the activity-bar and file icons |
 
 ## Conventions
 
@@ -55,12 +58,13 @@ Docs gates: `python3 tools/unwrap-prose.py --check` (one paragraph per line) and
 - **Decisions:** ADRs in `docs/adr/NNNN-slug.md`, indexed in `docs/adr/README.md`. Add one for anything hard to reverse.
 - **Commits:** Conventional Commits (`feat fix docs style refactor test chore perf ci build`). The PR title is the squash subject.
 - **Branches:** `feature/`, `fix/`, `docs/`, `refactor/`, `test/` or `chore/` off `main`; open a PR, never push to `main` directly.
-- **Releases:** release-please (`.github/workflows/release.yml`) opens a release PR from the Conventional Commit titles; merging it tags `vX.Y.Z`, creates the GitHub Release and a `package` job runs `vsce package` and attaches the `.vsix` to it (nothing is published to npm). Version source is `package.json` (`.release-please-manifest.json`, `release-please-config.json`). An optional `RELEASE_PLEASE_TOKEN` PAT lets the release PR trigger CI. Marketplace / Open VSX publishing is not wired yet: it needs a registered publisher and the owner's `VSCE_PAT` / `OVSX_PAT` secrets. Never edit `CHANGELOG.md` or a version number by hand.
+- **Releases:** release-please (`.github/workflows/release.yml`) opens a release PR from the Conventional Commit titles; merging it tags `label-studio-vX.Y.Z`, creates the GitHub Release, and a `package` job runs `vsce package`, attaches the `.vsix` and publishes it to the Visual Studio Marketplace and Open VSX under the `bash-365` publisher — each only when its secret (`VSCE_PAT`, `OVSX_PAT`) exists (nothing is published to npm). Version source is `package.json` (`.release-please-manifest.json`, `release-please-config.json`, whose `bootstrap-sha` bridges the `zpl-viewer-v*` tags). An optional `RELEASE_PLEASE_TOKEN` PAT lets the release PR trigger CI. The procedure is [docs/RELEASING.md](docs/RELEASING.md). Never edit `CHANGELOG.md` or a version number by hand.
 - **Generated:** `docs/reference/{commands,settings,keybindings}.md` come from `package.json` `contributes` — after changing a command, setting or keybinding run `npm run docs:reference`; `test/unit/referenceDocs.test.ts` fails `npm test` while they are stale. The `docs/README.md` index span comes from each document's summary line (`python3 tools/docs_index.py --write`).
 - **Vendored, never edited here:** `tools/unwrap-prose.py`, `tools/docs_index.py`, `public/fleet-feedback*.js` — change them in the hub and re-vendor.
 - **README-First, README-Last:** read the nearest `README.md` before changing a directory, and update it after.
 - **Markdown** is one paragraph per line (`python3 tools/unwrap-prose.py --write`); CI enforces it.
-- **Never:** suppress type errors (`as any`, `@ts-ignore`, `# type: ignore`), leave empty exception handlers, or hand-edit generated files.
+- **Secrets:** publishing tokens live in a git-ignored `.env` made from `.env.example`, and in repository secrets for CI. A new secrets file is excluded in both `.gitignore` and `.vscodeignore`, or it ships inside the VSIX.
+- **Never:** suppress type errors (`as any`, `@ts-ignore`, `# type: ignore`), leave empty exception handlers, or hand-edit generated files (`docs/reference/`, the generated site pages listed in `site/.gitignore`, `out/`).
 
 ## Architecture rules
 
@@ -77,7 +81,7 @@ Docs gates: `python3 tools/unwrap-prose.py --check` (one paragraph per line) and
 
 ## Fleet context
 
-Member of the bamr87 fleet, managed by the [bamr87/bamr87 hub](https://github.com/bamr87/bamr87) (registry `_data/projects.yml`; standards in [`specs/`](https://github.com/bamr87/bamr87/tree/main/specs), the Universal Project Standard). It is vendored there as a git submodule: commit and push changes **here** first — the hub only bumps its pointer afterwards. Shared CI, release, schema, and agent kits are seeded from the hub's `templates/`; prefer adopting those over hand-rolling equivalents. Loops that act on this repo: `@claude` mentions (`claude.yml`), the shared conformance check (`conformance.yml`, advisory), the user-scenario verify pass (`verify.yml`), the markdown one-line gate (`markdown-oneline.yml`), release-please (`release.yml`) and Dependabot.
+Member of the bamr87 fleet, owned by the `bash-365` organization beside its sibling extension, the CSV Grid Editor ([bash-365/csv-vscoode](https://github.com/bash-365/csv-vscoode)), whose build, test, packaging and documentation framework this repository shares. Org-wide context lives in the org brain, <https://github.com/bash-365/bash-365.com/tree/main/brain>. The fleet is managed by the [bamr87/bamr87 hub](https://github.com/bamr87/bamr87) (registry `_data/projects.yml`; standards in [`specs/`](https://github.com/bamr87/bamr87/tree/main/specs), the Universal Project Standard). It is vendored there as a git submodule: commit and push changes **here** first — the hub only bumps its pointer afterwards. Shared CI, release, schema, and agent kits are seeded from the hub's `templates/`; prefer adopting those over hand-rolling equivalents. Loops that act on this repo: `@claude` mentions (`claude.yml`), the shared conformance check (`conformance.yml`, advisory), the user-scenario verify pass (`verify.yml`), the markdown one-line gate (`markdown-oneline.yml`), release-please (`release.yml`), the documentation site's build and deploy (`docs.yml`) and Dependabot.
 
 ## Standard deviations
 

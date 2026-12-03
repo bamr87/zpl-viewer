@@ -1187,7 +1187,7 @@ async function addPrinterCommand(explorer: LabelExplorer): Promise<void> {
 // ------------------------------------------------------- command targets
 
 /** The extension id, used to filter the Settings UI to this extension. */
-const EXTENSION_ID = 'zpl-viewer.zpl-viewer';
+const EXTENSION_ID = 'bash-365.label-studio';
 
 /** A printer name carried by a Printers-view node (or passed directly). */
 function printerName(target?: unknown): string | undefined {

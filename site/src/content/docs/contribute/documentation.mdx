@@ -1,0 +1,126 @@
+---
+title: The documentation site
+description: How this site is built from the repository's own Markdown, where each page comes from, how the live demo reuses the extension's code, how to run it locally, and how it is deployed to GitHub Pages.
+editUrl: https://github.com/bash-365/label-studio/edit/main/site/src/content/docs/contribute/documentation.mdx
+sidebar:
+  order: 2
+---
+
+import { Aside, FileTree, Steps } from "@astrojs/starlight/components";
+
+This site lives in [`site/`](https://github.com/bash-365/label-studio/tree/main/site) in the extension's own repository. It is [Astro](https://astro.build/) with [Starlight](https://starlight.astro.build/): a static build with no server and no database, published by GitHub Pages at `bash-365.github.io/label-studio`.
+
+## Run it locally
+
+<Steps>
+
+1. Install the site's dependencies. They are separate from the extension's, so the extension's build and its `.vsix` are untouched by anything here.
+
+   ```bash
+   cd site
+   npm install
+   ```
+
+   From the repository root, `npm run docs:install` does the same.
+
+2. Start the dev server.
+
+   ```bash
+   npm run dev
+   ```
+
+   It serves at `http://localhost:4321/label-studio/`: note the base path, which matches production. Set `SITE_BASE=/` to serve from the root instead.
+
+3. Build exactly what CI builds, check its links, and serve it.
+
+   ```bash
+   npm run build && npm run check:links && npm run preview
+   ```
+
+</Steps>
+
+<Aside type="caution" title="Node 22">
+  The site needs Node 22.12 or newer, because Astro 7 does. The extension's CI uses Node 22 as well, but the two toolchains are deliberately independent: the site has its own `package.json`, lockfile and workflow.
+</Aside>
+
+## Where each page comes from
+
+Most of what you read here is **not written in `site/`**. The repository's own Markdown is the source of truth, and `site/scripts/sync-docs.mjs` turns each file into a Starlight page before every build. That is why a guide says the same thing on GitHub and on this site: it *is* the same file.
+
+| This page | Comes from |
+| --- | --- |
+| Getting started and the six guides | `docs/*.md` |
+| Troubleshooting | `docs/troubleshooting.md` |
+| Commands, Settings, Keyboard shortcuts | `docs/reference/*.md`, generated from `package.json` by `npm run docs:reference` |
+| Changelog | `CHANGELOG.md`, written by release-please |
+| Contributing | `CONTRIBUTING.md` |
+| Testing | `docs/testing.md` |
+| Releasing | `docs/RELEASING.md` |
+| Overview, feature tour, live demo, this page | Authored in `site/src/content/docs/` |
+
+The sync script adds frontmatter, takes each page's description from the `>` summary line under its H1, rewrites links between documents into site routes (and links to anything else in the repository into GitHub links), turns GitHub alerts (`> [!TIP]`) into Starlight asides, and copies `samples/` and `media/` into the site.
+
+<Aside type="tip" title="Editing a guide">
+  Every generated page's **Edit page** link points at its *source*: a file in `docs/`, `CONTRIBUTING.md`, or `package.json` for the generated reference. The generated copies under `site/src/content/docs/guides/`, `reference/` and three files in `contribute/` are git-ignored; editing one is work the next build throws away.
+</Aside>
+
+## Layout
+
+<FileTree>
+
+- site/
+  - astro.config.mjs   site URL, base path, sidebar, the bwip-js alias
+  - package.json       its own dependencies, separate from the extension's
+  - scripts/
+    - sync-docs.mjs    generates pages from docs/, CHANGELOG.md and CONTRIBUTING.md
+    - check-links.mjs  fails on a dead internal link in the built site
+    - render-images.mjs  re-renders the hero label and og.png with Playwright
+  - src/
+    - content/
+      - docs/
+        - index.mdx        the landing page
+        - features.mdx     the feature tour
+        - demo.mdx         the live demo
+        - 404.mdx
+        - contribute/
+          - documentation.mdx
+        - guides/          **generated**
+        - reference/       **generated**
+    - components/
+      - LabelDemo.astro      the demo's markup
+      - LabelPreview.astro   one label drawn live, for the feature tour
+    - scripts/
+      - label.ts         the extension's rendering path, imported from ../src and ../webview
+      - demo.ts          the demo's behaviour
+    - styles/
+      - custom.css       the ink-and-amber Starlight theme
+  - public/            og.png and llms.txt; the samples and media copied in by sync
+
+</FileTree>
+
+## The live demo
+
+[The demo page](../../demo/) and the labels in the [feature tour](../../features/) are drawn by the extension itself. `site/src/scripts/label.ts` imports `parseLabel` from `src/core/pipeline.ts`, `drawPage` from `src/renderer/draw.ts` and `BwipBarcodeRenderer` from `webview/barcodeAdapter.ts`, which is exactly the path the VS Code preview (`webview/main.ts`) takes, plus `validateLabelSource` and the merge engine from the same pure layer.
+
+That only works because the pure layer imports no `vscode`, `fs`, `net` or `zlib`. Break that rule and this site stops building, which makes the build an early warning for a constraint that otherwise only code review enforces.
+
+The barcode adapter imports `bwip-js`. CI installs only `site/`, so `astro.config.mjs` aliases that import to the site's own copy, and to its browser build, the one the extension's webview bundle uses.
+
+## Writing conventions
+
+- **One paragraph per line.** `python3 tools/unwrap-prose.py --check` enforces it on `*.md`, and the `markdown-oneline` workflow runs it on every pull request. `.mdx` files are not machine-checked, so keep the rule by hand.
+- **Write a `>` summary line under each guide's H1.** It becomes the page's description here and its row in `docs/README.md`.
+- **Internal links in authored pages are relative** (`guides/getting-started/`, `../../demo/`), so the site works under any base path. `npm run check:links` verifies every link in the built site.
+- **Code samples are highlighted by the extension's own grammars.** Fence ZPL with ` ```zpl ` and EPL with ` ```epl `; `astro.config.mjs` loads `syntaxes/*.tmLanguage.json` into the highlighter.
+- **British spelling**, matching the extension's own copy.
+
+## Deployment
+
+A push to `main` that touches the site, the guides, the samples, the brand mark, the extension's renderer or its contributed surface runs [`.github/workflows/docs.yml`](https://github.com/bash-365/label-studio/blob/main/.github/workflows/docs.yml). It builds the site, checks every internal link, and deploys it to GitHub Pages. Pull requests build and link-check too, but do not deploy, so a broken link or a failed build is caught before it merges.
+
+The site is a project site, so GitHub Pages serves it under `/label-studio/` with no extra work. `SITE_URL` and `SITE_BASE` change where the site thinks it lives, without touching a page:
+
+```bash
+SITE_BASE=/ npm run dev
+SITE_URL=https://example.github.io SITE_BASE=/label-studio-fork npm run build
+```
