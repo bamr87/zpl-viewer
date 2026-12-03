@@ -122,7 +122,7 @@ function tokenizeLine(
     return undefined; // blank line or comment
   }
 
-  let name = '';
+  let name: string;
   const two = body.slice(0, 2);
   if (/^[A-Za-z]{2}$/.test(two) && TWO_LETTER.has(two.toUpperCase())) {
     name = two.toUpperCase();

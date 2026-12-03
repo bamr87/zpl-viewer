@@ -5,7 +5,7 @@
       "type": "npm",
       "script": "compile",
       "group": { "kind": "build", "isDefault": true },
-      "problemMatcher": ["$ts-webpack", "$tslint-webpack"],
+      "problemMatcher": "$esbuild",
       "label": "npm: compile",
       "presentation": { "reveal": "never" }
     },
@@ -14,15 +14,15 @@
       "script": "watch",
       "group": "build",
       "isBackground": true,
-      "problemMatcher": ["$ts-webpack-watch", "$tslint-webpack-watch"],
+      "problemMatcher": "$esbuild-watch",
       "label": "npm: watch",
       "presentation": { "reveal": "never" }
     },
     {
-      "type": "npm",
-      "script": "compile-tests",
+      "type": "shell",
+      "command": "node esbuild.mjs --tests",
       "group": "build",
-      "problemMatcher": ["$tsc"],
+      "problemMatcher": "$esbuild",
       "label": "npm: compile-tests"
     }
   ]

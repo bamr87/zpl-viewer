@@ -7,9 +7,8 @@ import { dirname, join } from 'path';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 
-// We import via ts-node is overkill; instead, compile then test.
-// For now, import the webpack bundle is not ideal either.
-// Smoke test is superficial - just make sure files are readable.
+// Deliberately superficial: it checks only that each sample is readable and that
+// its ^XA/^XZ pairs balance. Parsing and rendering are covered by the Vitest suite.
 const dir = join(root, 'samples');
 for (const name of readdirSync(dir)) {
   if (!name.endsWith('.zpl')) continue;

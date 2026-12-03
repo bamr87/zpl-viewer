@@ -14,7 +14,7 @@ export function renderWebviewHtml(
   htmlFile: string,
   scriptFile: string,
 ): string {
-  const htmlPath = vscode.Uri.joinPath(extensionUri, 'dist', 'webview', htmlFile);
+  const htmlPath = vscode.Uri.joinPath(extensionUri, 'out', 'webview', htmlFile);
   let html: string;
   try {
     html = fs.readFileSync(htmlPath.fsPath, 'utf8');
@@ -27,7 +27,7 @@ export function renderWebviewHtml(
   }
   const scriptUri = webview
     .asWebviewUri(
-      vscode.Uri.joinPath(extensionUri, 'dist', 'webview', scriptFile),
+      vscode.Uri.joinPath(extensionUri, 'out', 'webview', scriptFile),
     )
     .toString();
   const nonce = generateNonce();

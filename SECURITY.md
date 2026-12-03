@@ -28,7 +28,7 @@ You will get an acknowledgement **within 7 days**. We then agree a fix timeline 
 Label Studio parses and renders label files that may come from anywhere: printer captures, other repositories, email attachments. Treat everything below as in scope.
 
 - **Label parsing and rendering** (`src/core/`, `src/formats/`, `src/renderer/`, `src/image/`): runs in the extension host (diagnostics, SVG export) and in the preview webview. Crashes, hangs or memory exhaustion from a crafted label count.
-- **Webviews** (`src/webview/`, `src/previewPanel.ts`, `src/ui/barcodeStudio.ts`): scripts load only from the extension's `dist/webview` folder under a nonce-based Content-Security-Policy, and the host accepts only a fixed set of messages from them.
+- **Webviews** (`webview/`, `src/previewPanel.ts`, `src/ui/barcodeStudio.ts`): scripts load only from the extension's `out/webview` folder under a nonce-based Content-Security-Policy, and the host accepts only a fixed set of messages from them.
 - **Deployment** (`src/deploy/`): the only code that opens a socket or writes outside a save dialog. It runs only when you choose Deploy, and sends to the printer profile you pick.
 - **Settings**: printer profiles and deploy options are read from VS Code settings.
 

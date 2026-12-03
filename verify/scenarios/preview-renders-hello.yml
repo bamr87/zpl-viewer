@@ -1,8 +1,8 @@
 # ZPL-002: the live preview draws a label when the host sends it a render message.
-# The page is src/test/e2e/harness.generated.html (scripts/gen-verify-harness.mjs):
+# The page is test/e2e/harness.generated.html (scripts/gen-verify-harness.mjs):
 # the shipped preview.html and bundle with a stub for the VS Code host API. The
 # `eval` step stands in for the host and posts the same message shape as
-# src/test/helpers/messages.ts makeRenderMessage, carrying samples/hello.zpl.
+# test/helpers/messages.ts makeRenderMessage, carrying samples/hello.zpl.
 id: preview-renders-hello
 feature: ZPL-002
 title: "Preview renders samples/hello.zpl"
@@ -10,7 +10,7 @@ description: "Open the preview, send it the sample label, and see the label canv
 viewports: [desktop]
 ignore_console: ["favicon"]
 steps:
-  - goto: /src/test/e2e/harness.generated.html
+  - goto: /test/e2e/harness.generated.html
   - expect: { status: 200 }
   - eval:
       name: render-posted

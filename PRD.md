@@ -64,7 +64,7 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [ZPL-009](features/features.yml) | Restricted Mode support | planned | [`package.json`](package.json) · [`PRD.md`](PRD.md) | FR9 |
 | [ZPL-010](features/features.yml) | Density and orientation transforms | planned | [`src/core/pipeline.ts`](src/core/pipeline.ts) · [`PRD.md`](PRD.md) | FR10 |
 | [ZPL-011](features/features.yml) | Diagnostic quick fixes and rule explanations | planned | [`src/diagnostics.ts`](src/diagnostics.ts) · [`PRD.md`](PRD.md) | FR11 |
-| [ZPL-012](features/features.yml) | PDF sheet layout | planned | [`src/webview/main.ts`](src/webview/main.ts) · [`PRD.md`](PRD.md) | FR12 |
+| [ZPL-012](features/features.yml) | PDF sheet layout | planned | [`webview/main.ts`](webview/main.ts) · [`PRD.md`](PRD.md) | FR12 |
 | [ZPL-013](features/features.yml) | Missions in constitution §1 | planned | [`docs/constitution.md`](docs/constitution.md) | §1.1 |
 
 **Requirement → feature trace**

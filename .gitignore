@@ -1,6 +1,5 @@
 node_modules/
 out/
-dist/
 .vscode-test/
 *.vsix
 .DS_Store
@@ -9,8 +8,13 @@ coverage/
 test-results/
 playwright-report/
 
-# Written by the integration suite when it exercises workspace settings.
-src/test/fixtures/.vscode/
+# Local secrets (publishing tokens). Never commit them.
+.env
+.env.*
+!.env.example
 
-# The e2e preview harness is generated from src/webview/preview.html at run time.
-src/test/e2e/harness.generated.html
+# Written by the integration suite when it exercises workspace settings.
+test/fixtures/.vscode/
+
+# The e2e preview harness is generated from webview/preview.html at run time.
+test/e2e/harness.generated.html

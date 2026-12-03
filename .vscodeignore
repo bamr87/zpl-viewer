@@ -1,32 +1,53 @@
+# Everything the packaged extension does not need at runtime.
+# Keep: package.json, README.md, CHANGELOG.md, LICENSE, images/ (activity and
+# file icons), syntaxes/, snippets/, language-configuration*.json and out/
+# (the esbuild bundles and the webview HTML).
+
 .vscode/**
 .vscode-test/**
-src/**
-out/**
-.gitignore
-.eslintrc.json
-webpack.config.js
-tsconfig.json
-**/*.map
-**/*.ts
-!dist/**
-!dist/webview/**
-node_modules/**
+.vscode-test.mjs
 .github/**
+.claude/**
+src/**
+webview/**
+test/**
+scripts/**
 samples/**
-tsconfig.test.json
-tsconfig.webview.json
 tools/**
-CLAUDE.md
-release-please-config.json
-.release-please-manifest.json
-.editorconfig
-.gitattributes
+docs/**
+features/**
+verify/**
+public/**
+node_modules/**
+coverage/**
 test-results/**
 playwright-report/**
-coverage/**
-scripts/**
-.vscode-test.mjs
-.claude/**
-verify/**
-test/**
-features/**
+
+# Build inputs and configuration
+tsconfig.json
+esbuild.mjs
+eslint.config.mjs
+vitest.config.mts
+.editorconfig
+.gitattributes
+.gitignore
+package-lock.json
+release-please-config.json
+.release-please-manifest.json
+
+# Source maps and the integration-test bundles from a development build
+out/**/*.map
+out/test/**
+
+# Repository docs that are not the Marketplace listing
+AGENTS.md
+CLAUDE.md
+PRD.md
+SECURITY.md
+
+*.vsix
+
+# Secrets. A .env at the repository root is packaged by default, so this is the
+# difference between a local token and a token published to the Marketplace.
+.env
+.env.*

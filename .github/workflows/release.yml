@@ -101,15 +101,26 @@ jobs:
           ref: ${{ needs.release.outputs.tag_name }}
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          # Same Node as ci.yml: Vitest 5 and @vscode/vsce 4 require Node 22.
+          node-version: 22
+          cache: npm
       - run: npm ci
+      # vsce runs `vscode:prepublish` (npm run build: typecheck + production
+      # esbuild bundles) before packaging. The file is named from package.json
+      # so a rename of the package needs no change here.
       - name: Package the extension
+        id: vsix
         env:
           VERSION: ${{ needs.release.outputs.version }}
-        run: npx vsce package --no-dependencies --out "zpl-viewer-${VERSION}.vsix"
+        run: |
+          set -euo pipefail
+          NAME="$(node -p "require('./package.json').name")"
+          FILE="${NAME}-${VERSION}.vsix"
+          npx vsce package --no-dependencies --out "$FILE"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
       - name: Attach the .vsix to the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag_name }}
-          VERSION: ${{ needs.release.outputs.version }}
-        run: gh release upload "$TAG" "zpl-viewer-${VERSION}.vsix" --clobber
+          FILE: ${{ steps.vsix.outputs.file }}
+        run: gh release upload "$TAG" "$FILE" --clobber
