@@ -6,7 +6,7 @@
   "publisher": "zpl-viewer",
   "license": "MIT",
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.90.0"
   },
   "categories": [
     "Programming Languages",
@@ -42,7 +42,7 @@
       ]
     }
   },
-  "main": "./dist/extension.js",
+  "main": "./out/extension.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/bamr87/zpl-viewer"
@@ -985,50 +985,45 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run package",
-    "compile": "webpack",
-    "watch": "webpack --watch",
-    "package": "webpack --mode production --devtool hidden-source-map",
-    "compile-tests": "tsc -p ./tsconfig.test.json --outDir out",
-    "watch-tests": "tsc -p ./tsconfig.test.json -w --outDir out",
-    "pretest": "npm run compile-tests && npm run compile && npm run lint",
-    "lint": "eslint src --ext ts",
+    "vscode:prepublish": "npm run build",
+    "build": "npm run typecheck && node esbuild.mjs --production",
+    "compile": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p ./ --noEmit && tsc -p webview --noEmit && tsc -p test --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:integration": "node esbuild.mjs --tests && node ./out/test/runTest.js",
+    "test:e2e": "node esbuild.mjs && playwright test -c test/e2e/playwright.config.ts",
+    "test:all": "npm run test:coverage && npm run test:integration && npm run test:e2e",
+    "package:vsix": "vsce package --no-dependencies",
     "docs:reference": "node scripts/gen-reference-docs.mjs",
-    "docs:check": "node scripts/gen-reference-docs.mjs --check",
-    "test:unit": "npm run compile-tests && c8 mocha \"out/test/unit/**/*.test.js\" \"out/test/renderer/**/*.test.js\"",
-    "test:integration": "npm run compile-tests && cross-env VSCODE_ZPL_TEST=1 node ./out/test/runTest.js",
-    "test:e2e": "playwright test -c src/test/e2e/playwright.config.ts",
-    "test": "npm run test:unit && npm run test:integration && npm run test:e2e"
+    "docs:check": "node scripts/gen-reference-docs.mjs --check"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0",
-    "@types/chai": "^5.2.3",
-    "@types/glob": "^8.1.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/mocha": "^10.0.10",
-    "@types/node": "^20.11.0",
-    "@types/sinon": "^21.0.1",
-    "@types/vscode": "^1.85.0",
-    "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0",
+    "@types/node": "^22.20.7",
+    "@types/sinon": "^22.0.2",
+    "@types/vscode": "1.90.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
-    "c8": "^11.0.0",
-    "chai": "^4.5.0",
-    "copy-webpack-plugin": "^14.0.0",
-    "cross-env": "^10.1.0",
-    "eslint": "^8.57.0",
-    "glob": "^14.0.6",
+    "chai": "^6.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
     "mocha": "^12.0.3",
-    "sinon": "^21.1.2",
-    "ts-loader": "^9.5.1",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.4.0",
-    "webpack": "^5.90.0",
-    "webpack-cli": "^5.1.4",
+    "sinon": "^22.1.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },
   "dependencies": {
-    "bwip-js": "^4.10.1",
+    "bwip-js": "^4.11.4",
     "pdf-lib": "^1.17.1"
   },
   "overrides": {

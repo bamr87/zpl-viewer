@@ -59,6 +59,8 @@ export interface SymbologySpec {
 const DIGITS = /^[0-9]+$/;
 const CODE39_CHARS = /^[0-9A-Z\-. $/+%]*$/;
 const CODABAR_CHARS = /^[A-Da-d][0-9\-$:/.+]*[A-Da-d]$/;
+// The range deliberately starts at NUL: Code 128 and friends encode the C0 controls.
+// eslint-disable-next-line no-control-regex
 const ASCII = /^[\u0000-\u007F]*$/;
 const ANY = /^[\s\S]*$/;
 

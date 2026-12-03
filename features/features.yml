@@ -125,7 +125,7 @@ features:
     status: planned
     prd: [FR12]
     surface: infra
-    link: "src/webview/main.ts"
+    link: "webview/main.ts"
     docs: "PRD.md"
   - id: ZPL-013
     title: "Missions in constitution §1"

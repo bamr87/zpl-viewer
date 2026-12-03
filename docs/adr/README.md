@@ -17,3 +17,4 @@ This directory records decisions for zpl-viewer that are hard to reverse: the st
 | ID | Title | Status |
 | --- | --- | --- |
 | 0001 | [Record architecture decisions](0001-record-architecture-decisions.md) | accepted |
+| 0002 | [Build, lint and test with esbuild, ESLint flat config and Vitest](0002-esbuild-vitest-toolchain.md) | proposed |

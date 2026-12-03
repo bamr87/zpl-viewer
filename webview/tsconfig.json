@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "customConditions": ["browser"],
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": []
+  },
+  "include": [
+    "./**/*.ts",
+    "../src/core/**/*.ts",
+    "../src/formats/**/*.ts",
+    "../src/renderer/**/*.ts",
+    "../src/image/**/*.ts",
+    "../src/barcode/**/*.ts",
+    "../src/data/**/*.ts",
+    "../src/emit/**/*.ts",
+    "../src/analysis/**/*.ts",
+    "../src/zplParser.ts",
+    "../src/formatting.ts"
+  ]
+}

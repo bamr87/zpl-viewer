@@ -1,29 +1,21 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "customConditions": ["node"],
     "target": "ES2022",
     "lib": ["ES2022"],
-    "outDir": "out",
-    "rootDir": "src",
-    "sourceMap": true,
+    "types": ["node"],
+    "noEmit": true,
     "strict": true,
-    "noImplicitAny": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*"],
-  "exclude": [
-    "node_modules",
-    ".vscode-test",
-    "dist",
-    "out",
-    "src/test/**",
-    "src/webview/**",
-    "src/renderer/draw.ts"
-  ]
+  "include": ["src"],
+  "exclude": ["node_modules", "out", ".vscode-test", "src/renderer/draw.ts"]
 }

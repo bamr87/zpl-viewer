@@ -239,9 +239,9 @@ export function decodePng(bytes: Uint8Array): DecodedImage {
         }
         return samples[passX * channels + channel];
       };
-      let r = 0;
-      let g = 0;
-      let b = 0;
+      let r: number;
+      let g: number;
+      let b: number;
       let a = 255;
       switch (colorType) {
         case 0: {

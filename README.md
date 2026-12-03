@@ -29,14 +29,17 @@ A VS Code extension for everything that happens to a thermal label before it com
 Build it from a clone and launch it in an Extension Development Host — the same commands as [AGENTS.md](AGENTS.md#stack--commands):
 
 ```bash
-npm ci                       # install dependencies (Node 20)
-npm run watch                # webpack watch for both bundles; then F5 to launch the Extension Development Host
-npm run compile              # webpack build → dist/extension.js + dist/webview/
-npm run lint                 # eslint src --ext ts
-npm run test:unit            # unit + renderer draw-call tests (compile-tests + c8/mocha)
+npm ci                       # install dependencies (Node 22)
+npm run watch                # esbuild watch for every bundle; then F5 to launch the Extension Development Host
+npm run compile              # development build → out/extension.js + out/webview/
+npm run build                # typecheck (host, webview, tests) + production bundles; what CI and vsce run
+npm run lint                 # eslint . (flat config: eslint.config.mjs)
+npm test                     # Vitest: unit + renderer draw-call tests (test:unit is an alias)
+npm run test:coverage        # the same, failing below the coverage floor in vitest.config.mts
 npm run test:integration     # VS Code extension-host suite (@vscode/test-electron)
 npm run test:e2e             # Playwright webview tests (first: npx playwright install chromium)
-npm test                     # full pipeline: unit + integration + e2e
+npm run test:all             # full pipeline: coverage + integration + e2e
+npm run package:vsix         # build and package <name>-<version>.vsix
 npm run docs:reference       # regenerate docs/reference/*.md from package.json contributes
 ```
 
@@ -229,9 +232,11 @@ The [documentation index](docs/README.md) lists every document in the repository
 │   ├── image/                           # PNG/BMP decode, 1-bit conversion, transforms
 │   ├── importers/                       # Bitmap → graphic field, printer captures
 │   ├── deploy/                          # Printer profiles + transports
-│   ├── ui/                              # Commands, tree views, barcode studio host
-│   └── webview/                         # Preview + studio webview bundles
-├── src/test/                            # Unit / renderer / integration / e2e + fixtures
+│   └── ui/                              # Commands, tree views, barcode studio host
+├── webview/                             # Preview + studio webview entry points and HTML
+├── test/                                # Unit / renderer (Vitest), integration, e2e, fixtures, evidence
+├── esbuild.mjs                          # Builds out/extension.js and out/webview/ (and test bundles)
+├── eslint.config.mjs, vitest.config.mts # Lint and unit-test configuration
 ├── docs/                                # Docs index, ADRs, testing guide, generated reference
 ├── scripts/                             # gen-reference-docs.mjs, smoke-test.mjs
 ├── tools/                               # Vendored fleet tools (prose gate, docs index)

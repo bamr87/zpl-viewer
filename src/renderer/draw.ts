@@ -178,7 +178,7 @@ function drawTextBlock(
   const gap = lineHeight + op.block.lineSpacing;
   lines.forEach((l, i) => {
     const metrics = ctx.measureText(l);
-    let x = 0;
+    let x: number;
     switch (op.block!.justification) {
       case 'C':
         x = (maxWidth - metrics.width) / 2;

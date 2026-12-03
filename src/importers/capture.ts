@@ -28,7 +28,9 @@ export interface CaptureImportResult {
 }
 
 /** Characters a printer treats as flow control or padding, never as content. */
+// Matching control characters is the point: they are stripped from captures.
 const CONTROL_CHARACTERS =
+  // eslint-disable-next-line no-control-regex
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 function splitZplLabels(text: string): string[] {

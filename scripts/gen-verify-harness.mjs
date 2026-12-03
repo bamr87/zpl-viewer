@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Generates src/test/e2e/harness.generated.html from the shipped
-// src/webview/preview.html, so the Playwright e2e suite (src/test/e2e/harness.ts)
+// Generates test/e2e/harness.generated.html from the shipped
+// webview/preview.html, so the Playwright e2e suite (test/e2e/harness.ts)
 // and the verify kit (verify/verify.yml `app.build`) drive the same page.
 //
 // The webview placeholders are filled in so the page loads over file:// or a
@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 export const HARNESS_NONCE = 'test';
 
 export function generateHarness(root = process.cwd()) {
-  const previewHtml = fs.readFileSync(path.resolve(root, 'src/webview/preview.html'), 'utf8');
+  const previewHtml = fs.readFileSync(path.resolve(root, 'webview/preview.html'), 'utf8');
 
   const stub = `<script nonce="${HARNESS_NONCE}">
     window.__hostMessages = [];
@@ -33,12 +33,12 @@ export function generateHarness(root = process.cwd()) {
   const html = previewHtml
     .replace(/\{\{cspSource\}\}/g, "'self'")
     .replace(/\{\{nonce\}\}/g, HARNESS_NONCE)
-    .replace('{{scriptUri}}', '../../../dist/webview/preview.js')
+    .replace('{{scriptUri}}', '../../out/webview/preview.js')
     .replace(`<script nonce="${HARNESS_NONCE}"`, `${stub}\n    <script nonce="${HARNESS_NONCE}"`);
 
   // Written beside the source harness so the relative script path resolves. The
   // write is atomic: parallel Playwright workers may all call this at once.
-  const generated = path.resolve(root, 'src/test/e2e/harness.generated.html');
+  const generated = path.resolve(root, 'test/e2e/harness.generated.html');
   const temp = `${generated}.${process.pid}.tmp`;
   fs.writeFileSync(temp, html);
   fs.renameSync(temp, generated);

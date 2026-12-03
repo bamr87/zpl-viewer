@@ -8,21 +8,24 @@
 
 **Label Studio** (package name `zpl-viewer`, kept for extension-identity stability) is a VS Code extension for everything that happens to a thermal label before it reaches the printer: read, create, modify, analyze, import, merge and deploy, in ZPL II (`.zpl`, `.zpl2`, `.prn`, `.lbl`) and EPL2 (`.epl`, `.epl2`). Everything except deployment runs offline and in-process: each language parses into the shared drawing-op IR (`src/renderer/ir.ts`), `src/renderer/draw.ts` renders it to Canvas 2D, and pure-JS libraries (`bwip-js` for barcodes, `pdf-lib` for PDF) do the rest. The only socket in the codebase is `src/deploy/transports.ts`, used when a user explicitly deploys. It serves developers and warehouse/IT staff who write or troubleshoot labels.
 
-"Done" means ESLint is clean, both webpack bundles (`dist/extension.js`, `dist/webview/`) build, and the test pipeline is green — unit plus renderer draw-call geometry (which also checks the generated reference docs), VS Code extension-host integration, and Playwright e2e — as run by the 3-OS CI matrix (`.github/workflows/ci.yml`, Node 20).
+"Done" means ESLint is clean, `npm run build` passes (it typechecks the host, the webview and the tests, then writes the esbuild bundles `out/extension.js` and `out/webview/`), and the test pipeline is green — Vitest unit plus renderer draw-call geometry above its coverage floor (which also checks the generated reference docs), VS Code extension-host integration, and Playwright e2e — as run by the 3-OS CI matrix (`.github/workflows/ci.yml`, Node 22).
 
 ## Stack & commands
 
-TypeScript + webpack (two configs: the extension host, and a webview config with `preview` + `studio` entries); tests are mocha/chai + c8, `@vscode/test-electron`, and Playwright.
+TypeScript bundled by esbuild (`esbuild.mjs`: the extension host, and the `preview` + `studio` webview bundles), linted by ESLint's flat config with typescript-eslint — the toolchain the bash-365 org's CSV Grid Editor uses ([ADR 0002](docs/adr/0002-esbuild-vitest-toolchain.md)). Tests are Vitest with V8 coverage (unit and renderer), mocha + chai inside `@vscode/test-electron` (integration), and Playwright (e2e). CI and the release run on Node 22; the bundle targets the Node 20 extension host of `engines.vscode` `^1.90.0`.
 
 ```bash
-npm ci                       # install dependencies (Node 20)
-npm run watch                # webpack watch for both bundles; then F5 to launch the Extension Development Host
-npm run compile              # webpack build → dist/extension.js + dist/webview/
-npm run lint                 # eslint src --ext ts
-npm run test:unit            # unit + renderer draw-call tests (compile-tests + c8/mocha)
+npm ci                       # install dependencies (Node 22)
+npm run watch                # esbuild watch for every bundle; then F5 to launch the Extension Development Host
+npm run compile              # development build → out/extension.js + out/webview/
+npm run build                # typecheck (host, webview, tests) + production bundles; what CI and vsce run
+npm run lint                 # eslint . (flat config: eslint.config.mjs)
+npm test                     # Vitest: unit + renderer draw-call tests (test:unit is an alias)
+npm run test:coverage        # the same, failing below the coverage floor in vitest.config.mts
 npm run test:integration     # VS Code extension-host suite (@vscode/test-electron)
 npm run test:e2e             # Playwright webview tests (first: npx playwright install chromium)
-npm test                     # full pipeline: unit + integration + e2e
+npm run test:all             # full pipeline: coverage + integration + e2e
+npm run package:vsix         # build and package <name>-<version>.vsix
 npm run docs:reference       # regenerate docs/reference/*.md from package.json contributes
 ```
 
@@ -32,7 +35,10 @@ Docs gates: `python3 tools/unwrap-prose.py --check` (one paragraph per line) and
 
 | Path | What lives there |
 | --- | --- |
-| `src/` | Extension source; [`src/README.md`](src/README.md) is the module guide. Tests in `src/test/{unit,renderer,integration,e2e}` with fixtures in `src/test/fixtures/` |
+| `src/` | Extension source; [`src/README.md`](src/README.md) is the module guide |
+| `webview/` | The two webview bundles' entry points and HTML: the label preview (`main.ts`, `preview.html`) and the barcode studio (`studio/`). DOM only; `webview/tsconfig.json` lists the pure-layer directories it may import |
+| `test/` | Vitest unit and renderer tests (`test/unit`, `test/renderer`), the extension-host suite (`test/integration`, run by `test/runTest.ts` and `test/suite/`), Playwright e2e (`test/e2e`), shared helpers, fixtures (`test/fixtures/`) and verify evidence (`test/evidence/`) |
+| `esbuild.mjs`, `eslint.config.mjs`, `vitest.config.mts`, `tsconfig.json` | Build, lint, test and typecheck configuration (`webview/tsconfig.json` and `test/tsconfig.json` cover the other two TypeScript projects) |
 | `syntaxes/`, `snippets/`, `language-configuration*.json` | TextMate grammars, snippets and editor behaviour for ZPL and EPL |
 | `samples/` | Example labels and a sample data source (opened by the Run Extension launch config) |
 | `docs/` | Docs index, ADRs (`docs/adr/`), the testing guide, and generated reference (`docs/reference/`) |
@@ -50,7 +56,7 @@ Docs gates: `python3 tools/unwrap-prose.py --check` (one paragraph per line) and
 - **Commits:** Conventional Commits (`feat fix docs style refactor test chore perf ci build`). The PR title is the squash subject.
 - **Branches:** `feature/`, `fix/`, `docs/`, `refactor/`, `test/` or `chore/` off `main`; open a PR, never push to `main` directly.
 - **Releases:** release-please (`.github/workflows/release.yml`) opens a release PR from the Conventional Commit titles; merging it tags `vX.Y.Z`, creates the GitHub Release and a `package` job runs `vsce package` and attaches the `.vsix` to it (nothing is published to npm). Version source is `package.json` (`.release-please-manifest.json`, `release-please-config.json`). An optional `RELEASE_PLEASE_TOKEN` PAT lets the release PR trigger CI. Marketplace / Open VSX publishing is not wired yet: it needs a registered publisher and the owner's `VSCE_PAT` / `OVSX_PAT` secrets. Never edit `CHANGELOG.md` or a version number by hand.
-- **Generated:** `docs/reference/{commands,settings,keybindings}.md` come from `package.json` `contributes` — after changing a command, setting or keybinding run `npm run docs:reference`; `src/test/unit/referenceDocs.test.ts` fails `npm run test:unit` while they are stale. The `docs/README.md` index span comes from each document's summary line (`python3 tools/docs_index.py --write`).
+- **Generated:** `docs/reference/{commands,settings,keybindings}.md` come from `package.json` `contributes` — after changing a command, setting or keybinding run `npm run docs:reference`; `test/unit/referenceDocs.test.ts` fails `npm test` while they are stale. The `docs/README.md` index span comes from each document's summary line (`python3 tools/docs_index.py --write`).
 - **Vendored, never edited here:** `tools/unwrap-prose.py`, `tools/docs_index.py`, `public/fleet-feedback*.js` — change them in the hub and re-vendor.
 - **README-First, README-Last:** read the nearest `README.md` before changing a directory, and update it after.
 - **Markdown** is one paragraph per line (`python3 tools/unwrap-prose.py --write`); CI enforces it.
@@ -59,15 +65,15 @@ Docs gates: `python3 tools/unwrap-prose.py --check` (one paragraph per line) and
 ## Architecture rules
 
 - `src/README.md` is the module guide — read it before adding code.
-- **Pure layer** (`core/`, `formats/`, `renderer/`, `image/`, `barcode/`, `data/`, `emit/`, `analysis/`) must not import `vscode`, `fs`, `net` or `zlib`: it is compiled into the webview bundle and exercised directly by unit tests. Anything it needs goes in `tsconfig.webview.json`.
+- **Pure layer** (`core/`, `formats/`, `renderer/`, `image/`, `barcode/`, `data/`, `emit/`, `analysis/`) must not import `vscode`, `fs`, `net` or `zlib`: it is compiled into the webview bundle and exercised directly by unit tests. Anything it needs goes in `webview/tsconfig.json`.
 - **Node-only** code lives in `importers/` and `deploy/`; **VS Code** code in `extension.ts`, `config.ts`, `diagnostics.ts`, `previewPanel.ts`, `providers/` and `ui/`. Commands stay thin — logic belongs below them, where it can be unit-tested.
 - Add a printer language by creating `src/formats/<id>/` and registering it in `src/core/formats.ts`; parse into the existing IR rather than inventing a second one.
 - `src/barcode/symbologies.ts` is the single source of truth for symbologies (encoder id, ZPL command, EPL selector, charset, length, check digit). Never hard-code a symbology mapping elsewhere.
 - Settings are read through `src/config.ts` so the legacy `zplViewer.*` keys keep working; new commands use the `labelStudio.*` namespace and keep an alias if they replace an old id.
-- **Never add pixel goldens.** A rendered label depends on the host's fonts and the Skia build behind the canvas, and the goldens once hid a broken barcode encoder ([why](docs/testing.md#why-there-are-no-golden-images)). Cover rendering by recording Canvas 2D calls instead (`src/test/helpers/recordingContext.ts`, used by `src/test/unit/render.test.ts` and `src/test/renderer/draw.test.ts`).
+- **Never add pixel goldens.** A rendered label depends on the host's fonts and the Skia build behind the canvas, and the goldens once hid a broken barcode encoder ([why](docs/testing.md#why-there-are-no-golden-images)). Cover rendering by recording Canvas 2D calls instead (`test/helpers/recordingContext.ts`, used by `test/unit/render.test.ts` and `test/renderer/draw.test.ts`).
 - The pure layer has no `zlib` and no `Buffer`: `core/inflate.ts` and `core/base64.ts` exist so decompression and base64 work in the webview too. Reach for those, not the Node built-ins, anywhere under the pure layer.
 - Graphics decoding belongs in `src/renderer/graphics.ts` and image decoding in `src/image/`; both are registries, so a new encoding or file format is one entry plus its decoder.
-- The `labelStudio._test.waitForPreviewReady` hook (and its `zplViewer.*` alias) is registered only when `VSCODE_ZPL_TEST=1`, which `npm run test:integration` sets; keep test-only surfaces behind that flag.
+- The `labelStudio._test.waitForPreviewReady` hook (and its `zplViewer.*` alias) is registered only when `VSCODE_ZPL_TEST=1`, which `test/runTest.ts` sets for `npm run test:integration`; keep test-only surfaces behind that flag.
 
 ## Fleet context
 
