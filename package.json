@@ -2,7 +2,7 @@
   "name": "label-studio",
   "displayName": "Label Studio — Labels, Barcodes & Data",
   "description": "Read, create, analyze, import, merge and deploy thermal labels: ZPL II and EPL2 language support, live preview, a barcode studio for 24 symbologies, CSV/JSON data merge, and printer deployment — all offline.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "bash-365",
   "license": "MIT",
   "icon": "media/icon.png",

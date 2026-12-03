@@ -2,6 +2,14 @@
 
 All notable changes to the Label Studio extension (formerly ZPL Viewer) will be documented in this file.
 
+## [0.5.0](https://github.com/bash-365/label-studio/compare/label-studio-v0.4.0...label-studio-v0.5.0) (2026-12-03)
+
+
+### Features
+
+* publish as bash-365.label-studio ([feaf98c](https://github.com/bash-365/label-studio/commit/feaf98cf565ddc8ffab86b38360ea8bfe6ec7296))
+* publish as bash-365.label-studio, with a documentation site ([96d13a9](https://github.com/bash-365/label-studio/commit/96d13a96b6e28d9513e55d4a6d7fa8c5bf2c2ce4))
+
 ## [0.4.0](https://github.com/bamr87/zpl-viewer/compare/zpl-viewer-v0.3.1...zpl-viewer-v0.4.0) (2026-11-18)
 
 
