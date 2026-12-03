@@ -1,27 +1,28 @@
 import { expect } from 'chai';
 import * as vscode from 'vscode';
-import { openWorkspaceFixture, waitForCondition } from '../helpers/vscode';
+import { waitForCondition } from '../helpers/vscode';
 
 const COMPACT = '^XA^FO1,1^FDx^FS^XZ';
 const LAID_OUT = '^XA\n  ^FO1,1\n  ^FDx\n  ^FS\n^XZ\n';
 
-async function replaceAll(
-  editor: vscode.TextEditor,
-  text: string,
-): Promise<void> {
-  await editor.edit((builder) => {
-    const full = new vscode.Range(
-      editor.document.positionAt(0),
-      editor.document.positionAt(editor.document.getText().length),
-    );
-    builder.replace(full, text);
+/**
+ * Opens a compact label in an untitled document of its own. These tests used to
+ * rewrite the shared `valid/hello.zpl` fixture in memory and never restore it,
+ * so every later test that opened that fixture (the hover and deploy tests among
+ * them) read this label instead, and passed only while the suite happened to run
+ * them first.
+ */
+async function openCompactLabel(): Promise<vscode.TextEditor> {
+  const document = await vscode.workspace.openTextDocument({
+    language: 'zpl',
+    content: COMPACT,
   });
+  return vscode.window.showTextDocument(document);
 }
 
 describe('integration: formatter command', () => {
   it('formats compact ZPL into one command per line', async () => {
-    const editor = await openWorkspaceFixture('valid', 'hello.zpl');
-    await replaceAll(editor, COMPACT);
+    const editor = await openCompactLabel();
 
     // Ask VS Code for the edits our provider produces, then apply them.
     //
@@ -49,8 +50,7 @@ describe('integration: formatter command', () => {
   });
 
   it('formats the label the command was handed, not whatever has focus', async () => {
-    const editor = await openWorkspaceFixture('valid', 'hello.zpl');
-    await replaceAll(editor, COMPACT);
+    const editor = await openCompactLabel();
     // Put a webview between the command and the document: with the preview
     // focused there is no code editor for the workbench format command to act
     // on, so `labelStudio.formatDocument` has to apply its own edits.
