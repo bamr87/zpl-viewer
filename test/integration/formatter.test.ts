@@ -17,7 +17,12 @@ async function openCompactLabel(): Promise<vscode.TextEditor> {
     language: 'zpl',
     content: COMPACT,
   });
-  return vscode.window.showTextDocument(document);
+  const editor = await vscode.window.showTextDocument(document);
+  // An untitled document takes the platform's line ending (CRLF on Windows),
+  // and the formatter rightly writes the document's own ending. Pin LF so the
+  // expected text holds on every OS.
+  await editor.edit((builder) => builder.setEndOfLine(vscode.EndOfLine.LF));
+  return editor;
 }
 
 describe('integration: formatter command', () => {
